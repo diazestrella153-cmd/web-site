@@ -1,0 +1,3258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KindoFinds — Handmade Goods, Digital Finds &amp; Local Meetups (2% Seller Fee)</title>
+  <meta name="description" content="Shop unique handmade items, garments, pet gear &amp; digital downloads from ID-verified US sellers. Makers keep 98%—beginners pay $0 fees on their first $500." />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    img { -webkit-user-drag: none; user-select: none; -webkit-touch-callout: none; }
+  body.screenshot-blur img { filter: blur(18px) !important; transition: filter 0.15s ease; }
+</style>
+</head>
+<body class="bg-stone-50 text-stone-900 min-h-screen flex flex-col">
+
+  <!-- 1. TOP HEADER: Brand, View Switcher (Buyer vs Seller) & Search -->
+  <header class="bg-white border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          K
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight text-stone-900 leading-none">KindoFinds</h1>
+          <p class="text-xs text-stone-500 mt-0.5">2% flat fee • Sellers keep 98%</p>
+        </div>
+      </div>
+
+      <!-- Search Input (visible in Buyer view) -->
+      <div id="search-wrap" class="flex-1 min-w-[200px] max-w-md order-3 sm:order-2">
+        <label for="search-input" class="sr-only">Search KindoFinds</label>
+        <input
+          id="search-input"
+          type="search"
+          placeholder="Search garments, handmade, digital, or local..."
+          class="w-full px-3.5 py-2 text-sm bg-stone-100 border border-stone-200 rounded-full focus:outline-none focus:ring-2 focus:ring-teal-500 focus:bg-white transition"
+        />
+      </div>
+
+      <!-- Buyer / Seller / Orders Mode Switch -->
+      <div class="flex items-center gap-1 bg-stone-100 p-1 rounded-full order-2 sm:order-3">
+        <button id="nav-buyer-btn" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-stone-900 text-white transition whitespace-nowrap">
+          🛍️ Shop Finds
+        </button>
+        <button id="nav-seller-btn" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-stone-700 hover:text-stone-900 transition whitespace-nowrap">
+          ✨ Seller Studio
+        </button>
+        <button id="nav-orders-btn" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-stone-700 hover:text-stone-900 transition whitespace-nowrap">
+          📦 Orders (<span id="orders-count">2</span>)
+        </button>
+        <button id="open-messages-btn" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-teal-700 hover:bg-white transition whitespace-nowrap">
+          💬 Messages <span id="nav-unread-badge" class="ml-0.5 px-1.5 py-0.5 text-[10px] rounded-full bg-rose-600 text-white font-bold">2</span>
+        </button>
+        <button id="open-cart-btn" class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-stone-800 hover:bg-white transition whitespace-nowrap">
+          🛒 Cart (<span id="cart-count">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <!-- Filter Buttons (visible in Buyer view) -->
+    <div id="filter-bar" class="max-w-6xl mx-auto px-4 pb-3 flex items-center gap-2 overflow-x-auto">
+      <button data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-stone-900 text-white transition whitespace-nowrap">
+        All Finds
+      </button>
+      <button data-filter="physical" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition whitespace-nowrap">
+        📦 Physical Products
+      </button>
+      <button data-filter="digital" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition whitespace-nowrap">
+        ⚡ Digital Downloads
+      </button>
+      <button data-filter="local" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition whitespace-nowrap">
+        📍 Local Meetup
+      </button>
+      <button data-filter="favorites" class="filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition whitespace-nowrap">
+        ❤️ Favorites (<span id="fav-count">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <!-- 2. BUYER VIEW: Storefront Listing Grid -->
+  <main id="buyer-view" class="max-w-6xl w-full mx-auto px-4 py-6 flex-1">
+    <!-- Etsy-Style Friendly Hero Banner -->
+    <div class="mb-5 rounded-3xl overflow-hidden bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-500 text-white shadow-md relative">
+      <div class="p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+        <div class="flex items-start gap-4 max-w-2xl">
+          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/15 backdrop-blur border border-white/30 flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-9 h-9 text-white" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+              <rect x="3" y="3" width="34" height="34" rx="10" stroke="currentColor" stroke-width="2.5"/>
+              <path d="M14 12V28M14 20L24 12M17 18.5L25 28" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="29" cy="12" r="2.5" fill="#FDE68A"/>
+            </svg>
+          </div>
+          <div>
+            <span class="inline-block text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20 text-amber-100 mb-2">US-Based • ID-Verified • 2% Flat Fee</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">Made by real people. Priced fairly.</h2>
+            <p class="text-sm text-teal-50 mt-1.5">Shop handmade goods, cozy apparel, and instant downloads—or open your shop in 2 minutes and keep <strong>98% of every sale</strong>.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button type="button" id="hero-sell-btn" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-300 text-stone-900 hover:bg-amber-200 transition shadow-sm">
+            ✨ Start Selling ($0 First $500)
+          </button>
+          <button type="button" id="open-google-preview-btn" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-white/15 hover:bg-white/25 text-white border border-white/30 transition">
+            🔍 Preview on Google
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Friendly Buyer Welcome Strip -->
+    <div class="mb-5 rounded-2xl bg-gradient-to-r from-teal-50 via-emerald-50 to-amber-50 border border-teal-200/80 p-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-sm font-bold text-stone-900">Simple, friendly shopping — zero clutter</p>
+        <p class="text-xs text-stone-600 mt-0.5">Buy directly from ID-verified makers. Pick shipped goods, instant downloads, or safe local meetups.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" data-quick-filter="physical" class="quick-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-stone-200 text-stone-800 hover:border-teal-500 transition">📦 Shipped Goods</button>
+        <button type="button" data-quick-filter="digital" class="quick-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-stone-200 text-stone-800 hover:border-teal-500 transition">⚡ Instant Digital</button>
+        <button type="button" data-quick-filter="local" class="quick-filter-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-stone-200 text-stone-800 hover:border-teal-500 transition">📍 Local Meetup</button>
+        <button type="button" id="buyer-to-seller-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 transition">✨ Open Your Shop</button>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+      <div>
+        <h2 class="text-xl font-bold text-stone-900">Explore KindoFinds</h2>
+        <p id="results-count" class="text-sm text-stone-500">Showing 6 items</p>
+      </div>
+      <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium">
+        <span>✓</span>
+        <span id="buyer-shield-pill">Verified Sellers &amp; Buyers • 🇺🇸 US-Only • 🛡️ Bot-Protected</span>
+      </div>
+    </div>
+
+    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Cards are rendered here by JavaScript -->
+    </div>
+
+    <div id="empty-state" class="hidden text-center py-16 bg-white rounded-2xl border border-stone-200">
+      <p class="text-lg font-semibold text-stone-800">No matching items found</p>
+      <p class="text-sm text-stone-500 mt-1">Try clearing your search or switching filters.</p>
+      <button id="reset-filters-btn" class="mt-4 px-4 py-2 text-sm font-medium rounded-lg bg-teal-600 text-white hover:bg-teal-700 transition">
+        Show all items
+      </button>
+    </div>
+  </main>
+
+  <!-- 3. SELLER STUDIO VIEW: Shop Profile + Beginner/Advanced Listing Form -->
+  <section id="seller-view" class="hidden max-w-4xl w-full mx-auto px-4 py-6 flex-1 space-y-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-2xl font-bold text-stone-900">Seller Studio</h2>
+        <p class="text-sm text-stone-500">Set up your shop profile and list garments, handmade goods, or digital items.</p>
+      </div>
+
+      <!-- Beginner vs Advanced Toggle -->
+      <div class="flex items-center gap-1 bg-white border border-stone-200 p-1 rounded-full shadow-sm">
+        <button id="mode-beginner-btn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-teal-600 text-white transition">
+          🌱 Beginner Mode
+        </button>
+        <button id="mode-advanced-btn" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-stone-600 hover:text-stone-900 transition">
+          🚀 Advanced Mode
+        </button>
+      </div>
+    </div>
+
+    <!-- Friendly 1-Tap Seller Navigation Pills -->
+    <div id="seller-subnav" class="flex flex-wrap items-center gap-2 bg-white border border-stone-200 rounded-2xl p-2 shadow-sm">
+      <button type="button" data-ssec="tasks" class="seller-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-900 text-white transition">📋 Today's Tasks</button>
+      <button type="button" data-ssec="shop" class="seller-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">🏪 My Shop Profile</button>
+      <button type="button" data-ssec="list" class="seller-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">➕ List an Item</button>
+      <button type="button" data-ssec="all" class="seller-tab-btn ml-auto px-3 py-2 rounded-xl text-xs font-semibold text-teal-700 hover:bg-teal-50 transition">Show All</button>
+    </div>
+
+    <div id="seller-sec-tasks" class="space-y-4">
+    <!-- Homepage & Email Reminder for Unreplied Buyer Questions -->
+    <div id="seller-msg-reminder" class="rounded-2xl border border-amber-300 bg-amber-50 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+      <div>
+        <p id="seller-msg-reminder-title" class="text-xs font-bold text-amber-950">💬 Reminder: Buyers are waiting on your reply</p>
+        <p id="seller-msg-reminder-sub" class="text-xs text-amber-800 mt-0.5">Reply to buyer questions to help them out and earn your ⚡ Fast Communicator badge.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="reminder-reply-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 transition">Reply Now →</button>
+        <button type="button" id="reminder-email-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-white border border-amber-300 text-amber-900 hover:bg-amber-100 transition">📧 Email Me This Reminder</button>
+      </div>
+    </div>
+
+    <!-- Etsy-style Top Tasks Dashboard -->
+    <div class="bg-white rounded-2xl border border-stone-200 p-4 sm:p-5 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="text-base font-bold text-stone-900">📋 Your Top Tasks</h3>
+          <p class="text-xs text-stone-500">Stay on top of overdue shipments, orders due today, buyer messages, and listing renewals.</p>
+        </div>
+        <span id="tasks-total-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">4 tasks ready</span>
+      </div>
+      <div id="seller-top-tasks" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </div>
+
+    <!-- Etsy-style Seller Trust Badges (Fast Replier & Fast Shipper) -->
+    <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-2.5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <p class="text-xs font-bold text-stone-900">🏅 Your Seller Badges (Shown to Buyers)</p>
+        <span class="text-[11px] text-stone-500">Earned automatically by replying &amp; shipping on time</span>
+      </div>
+      <div id="seller-badges-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+
+    <!-- Private 5-Star Status + Seller Referral Reward -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-amber-50/80 border border-amber-200 rounded-2xl p-4 flex items-start justify-between gap-3">
+        <div>
+          <p class="text-xs font-bold text-amber-900">★ Private 5-Star Seller Status (Hidden from Public)</p>
+          <p class="text-xs text-amber-800 mt-1">Only you can see your 5-star milestone—kept private so copycats and scraper bots can't target top sellers.</p>
+          <label class="inline-flex items-center gap-2 mt-2.5 cursor-pointer text-xs font-semibold text-stone-800">
+            <input id="watermark-toggle" type="checkbox" checked class="rounded border-stone-300 text-teal-600 focus:ring-teal-500" />
+            <span>Auto-add gentle shop watermark to protect photos</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="bg-teal-50/80 border border-teal-200 rounded-2xl p-4 flex flex-col justify-between gap-2">
+        <div>
+          <p class="text-xs font-bold text-teal-950">🎁 Invite a Seller — Get 0% Fees on 5 Sales</p>
+          <p class="text-xs text-teal-800 mt-1">Share your invite link with a maker friend. When they list, your next 5 sales have 0% KindoFinds fee.</p>
+        </div>
+        <div class="flex items-center gap-2 mt-1">
+          <input id="referral-link-input" type="text" readonly value="https://kindofinds.com/invite/maker-bonus" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-white border border-teal-200 rounded-lg font-mono text-stone-700" />
+          <button type="button" id="copy-referral-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 transition whitespace-nowrap">
+            Copy Invite
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bot & AI Scraper Shield -->
+    <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-bold text-stone-900">🛡️ Bot &amp; AI Scraper Shield (Active)</p>
+          <p class="text-[11px] text-stone-500">Detects and blocks automated bots, scrapers, and AI crawlers from copying listings or harvesting seller &amp; buyer info.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">
+            Blocked Today: <span id="bots-blocked-count">14</span>
+          </span>
+          <button type="button" id="test-bot-shield-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-900 text-white hover:bg-stone-800 transition">
+            Test Bot Shield
+          </button>
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50 border border-stone-200 cursor-pointer">
+          <input id="shield-ai-block" type="checkbox" checked class="rounded text-teal-600" />
+          <span>Block AI scrapers &amp; crawlers</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50 border border-stone-200 cursor-pointer">
+          <input id="shield-mask-data" type="checkbox" checked class="rounded text-teal-600" />
+          <span>Mask emails &amp; private stats</span>
+        </label>
+        <label class="flex items-center gap-2 p-2.5 rounded-xl bg-stone-50 border border-stone-200 cursor-pointer">
+          <input id="shield-honeypot" type="checkbox" checked class="rounded text-teal-600" />
+          <span>Honeypot &amp; speed-trap on forms</span>
+        </label>
+      </div>
+      <div class="pt-2 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="shield-geo-mode" class="font-semibold text-stone-700">🌍 Country Access Lock:</label>
+          <select id="shield-geo-mode" class="px-2.5 py-1.5 text-xs border border-stone-200 rounded-xl bg-stone-50 font-medium text-stone-800">
+            <option value="us-only">🇺🇸 US-Only (Blocks all foreign traffic)</option>
+            <option value="approved">✈️ US + Approved Shipping Countries Only</option>
+            <option value="global">🌐 Global (Bot Shield still active)</option>
+          </select>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer text-stone-700">
+            <input id="shield-vpn-block" type="checkbox" checked class="rounded text-teal-600" />
+            <span>Block VPN &amp; data-center IPs</span>
+          </label>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="test-geo-block-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-800 border border-rose-200 hover:bg-rose-100 transition">
+            Test Geo-Block
+          </button>
+        </div>
+      </div>
+      <div class="pt-2 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <label class="inline-flex items-center gap-2 cursor-pointer text-stone-700 font-medium">
+          <input id="shield-anti-screenshot" type="checkbox" checked class="rounded text-teal-600" />
+          <span>🔒 Anti-Screenshot &amp; Image Lock (blocks right-click, drag-save &amp; blurs on screenshot keys)</span>
+        </label>
+        <button type="button" id="test-screenshot-btn" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition">
+          Test Screenshot Blur
+        </button>
+      </div>
+    </div>
+
+    </div>
+
+    <div id="seller-sec-shop" class="hidden space-y-4">
+    <!-- Step A: Seller Shop Profile -->
+    <div class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm">
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div>
+          <h3 class="text-base font-bold text-stone-900">1. Your Shop Profile</h3>
+          <p class="text-xs text-stone-500">Buyers see your logo, shop name, and bio on every item you list.</p>
+        </div>
+        <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+          ✓ ID Verification Ready
+        </span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5 items-start">
+        <!-- Shop Logo Uploader -->
+        <div class="flex flex-col items-center justify-center p-4 rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 text-center">
+          <div id="logo-preview-wrap" class="w-20 h-20 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-2xl overflow-hidden border border-stone-200 mb-2">
+            <span id="logo-placeholder">🏪</span>
+            <img id="logo-preview-img" src="" alt="Shop logo preview" class="hidden w-full h-full object-cover" />
+          </div>
+          <label for="shop-logo-input" class="cursor-pointer text-xs font-semibold text-teal-700 hover:underline">
+            Upload Shop Logo
+          </label>
+          <input id="shop-logo-input" type="file" accept="image/*" class="hidden" />
+          <p class="text-[11px] text-stone-400 mt-1">Square PNG or JPG</p>
+        </div>
+
+        <!-- Shop Info Fields -->
+        <div class="md:col-span-2 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="shop-name" class="block text-xs font-semibold text-stone-700 mb-1">Company / Shop Name *</label>
+              <input id="shop-name" type="text" placeholder="e.g. Bay Thread Apparel" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="shop-location" class="block text-xs font-semibold text-stone-700 mb-1">City &amp; State (for Local Meetups)</label>
+              <input id="shop-location" type="text" placeholder="e.g. El Cerrito, CA" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="shop-tagline" class="block text-xs font-semibold text-stone-700 mb-1">Shop Tagline / Promo Announcement</label>
+              <input id="shop-tagline" type="text" placeholder="e.g. Handmade with love • Free local meetup in East Bay!" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="shop-email" class="block text-xs font-semibold text-stone-700 mb-1">Seller Email (Shipping &amp; Order Alerts)</label>
+              <input id="shop-email" type="email" placeholder="you@example.com" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <p class="text-[11px] text-stone-400 mt-1">Used strictly for order &amp; shipping alerts — no spam.</p>
+            </div>
+          </div>
+          <div>
+            <label for="shop-bio" class="block text-xs font-semibold text-stone-700 mb-1">Short Shop Bio for Buyers</label>
+            <textarea id="shop-bio" rows="2" placeholder="Tell shoppers what you make or sell (e.g. Small-batch screen-printed tees & cozy hoodies made in the East Bay)." class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Storefront Personalization: Theme Colors, Banner Image & Live Preview -->
+      <div class="mt-5 pt-4 border-t border-stone-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p class="text-xs font-bold text-stone-800">Personalize Your Storefront</p>
+            <p class="text-[11px] text-stone-500">Pick a banner theme color or upload your own header image.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="shop-banner-input" class="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-semibold border border-stone-200 bg-stone-50 hover:bg-stone-100 text-stone-700 transition">
+              🖼️ Upload Banner
+            </label>
+            <input id="shop-banner-input" type="file" accept="image/*" class="hidden" />
+            <button type="button" id="preview-storefront-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 transition">
+              Preview My Storefront
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2" id="theme-swatches">
+          <span class="text-xs font-medium text-stone-600 mr-1">Theme:</span>
+          <button type="button" data-theme="from-teal-600 to-emerald-500" class="theme-swatch w-7 h-7 rounded-full bg-gradient-to-r from-teal-600 to-emerald-500 ring-2 ring-offset-2 ring-stone-900" title="Teal Breeze"></button>
+          <button type="button" data-theme="from-amber-500 to-orange-500" class="theme-swatch w-7 h-7 rounded-full bg-gradient-to-r from-amber-500 to-orange-500" title="Warm Amber"></button>
+          <button type="button" data-theme="from-rose-500 to-pink-500" class="theme-swatch w-7 h-7 rounded-full bg-gradient-to-r from-rose-500 to-pink-500" title="Rose Clay"></button>
+          <button type="button" data-theme="from-indigo-600 to-sky-500" class="theme-swatch w-7 h-7 rounded-full bg-gradient-to-r from-indigo-600 to-sky-500" title="Sky Indigo"></button>
+          <button type="button" data-theme="from-stone-800 to-stone-700" class="theme-swatch w-7 h-7 rounded-full bg-gradient-to-r from-stone-800 to-stone-700" title="Midnight Slate"></button>
+        </div>
+
+        <!-- Beginner Feature: Simple Vacation / Pause Mode -->
+        <div class="rounded-xl border border-stone-200 bg-stone-50 p-3 flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-stone-800">
+            <input id="shop-vacation-toggle" type="checkbox" class="rounded border-stone-300 text-teal-600 focus:ring-teal-500" />
+            <span>🌴 Pause Shop (Vacation Mode — stops new orders while you're away)</span>
+          </label>
+          <input id="shop-vacation-note" type="text" placeholder="Back on (e.g. Dec 22)" class="px-2.5 py-1 text-xs border border-stone-200 rounded-lg bg-white w-44" />
+        </div>
+
+        <!-- Advanced Mode Only: Earnings Snapshot + Promo & Buyer Outreach -->
+        <div class="advanced-only hidden rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-indigo-950">🚀 Advanced Seller Growth &amp; Buyer Outreach</p>
+              <p class="text-[11px] text-indigo-800">Track your 98% payouts and share a promo code to bring in buyers.</p>
+            </div>
+            <div id="adv-earnings-pill" class="text-xs font-semibold px-3 py-1 rounded-full bg-white border border-indigo-200 text-indigo-900">
+              Net Payouts: $68.60 (Saved $5.60 vs 10% fees)
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="adv-promo-select" class="block text-xs font-semibold text-stone-700 mb-1">Active Shop Promo Code (Buyers apply in Cart)</label>
+              <select id="adv-promo-select" class="w-full px-3 py-2 text-xs border border-indigo-200 rounded-xl bg-white">
+                <option value="WELCOME10">WELCOME10 (10% off first order)</option>
+                <option value="BUNDLE15">BUNDLE15 (15% off 2+ items)</option>
+                <option value="NONE">No active promo code</option>
+              </select>
+            </div>
+            <div class="flex flex-col justify-end">
+              <button type="button" id="copy-outreach-btn" class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+                📣 Copy Buyer Outreach Post for Social / DMs
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Mini Banner Preview -->
+        <div id="mini-storefront-preview" class="relative rounded-xl overflow-hidden bg-gradient-to-r from-teal-600 to-emerald-500 text-white p-4 flex items-center gap-3 shadow-sm">
+          <img id="mini-banner-bg" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-35" />
+          <div id="mini-logo" class="relative w-12 h-12 rounded-full bg-white/20 backdrop-blur flex items-center justify-center font-bold text-lg overflow-hidden shrink-0 border border-white/40">🏪</div>
+          <div class="relative min-w-0">
+            <p id="mini-shop-name" class="font-bold text-sm truncate">My KindoFinds Shop</p>
+            <p id="mini-shop-tagline" class="text-xs text-white/90 truncate">Handmade with love • Low fees &amp; local pickup</p>
+          </div>
+        </div>
+
+        <!-- Shareable Shop Link & Social Media Connections -->
+        <div class="pt-3 border-t border-stone-200 space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-700 mb-1">Your Shareable Shop Link (put this in your bio!)</label>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="shop-share-url" type="text" readonly value="https://kindofinds.com/shop/my-kindofinds-shop" class="flex-1 min-w-[200px] px-3 py-2 text-xs bg-stone-100 border border-stone-200 rounded-xl text-stone-700 font-mono" />
+              <button type="button" id="copy-shop-link-btn" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-900 text-white hover:bg-stone-800 transition whitespace-nowrap">
+                🔗 Copy Shop Link
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div>
+              <label for="social-ig" class="block text-[11px] font-semibold text-stone-600 mb-1">Instagram</label>
+              <input id="social-ig" type="text" placeholder="@yourshop" class="w-full px-2.5 py-1.5 text-xs border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="social-tiktok" class="block text-[11px] font-semibold text-stone-600 mb-1">TikTok</label>
+              <input id="social-tiktok" type="text" placeholder="@yourshop" class="w-full px-2.5 py-1.5 text-xs border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="social-pinterest" class="block text-[11px] font-semibold text-stone-600 mb-1">Pinterest</label>
+              <input id="social-pinterest" type="text" placeholder="pinterest.com/..." class="w-full px-2.5 py-1.5 text-xs border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="social-facebook" class="block text-[11px] font-semibold text-stone-600 mb-1">Facebook</label>
+              <input id="social-facebook" type="text" placeholder="fb.com/yourshop" class="w-full px-2.5 py-1.5 text-xs border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    </div>
+
+    <div id="seller-sec-list" class="hidden space-y-4">
+    <!-- Step B: Add a New Listing -->
+    <form id="listing-form" class="bg-white rounded-2xl border border-stone-200 p-5 shadow-sm space-y-5">
+      <input id="hp-trap" type="text" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+      <div>
+        <h3 class="text-base font-bold text-stone-900">2. List Your Item</h3>
+        <p class="text-xs text-stone-500">Add up to 20 photos (same as Etsy), two 10-second videos, sizes, and price.</p>
+      </div>
+
+      <!-- Photo Upload Slots (Up to 20, matching Etsy) -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-xs font-semibold text-stone-700">Product Photos (Tap any slot to upload)</label>
+          <span id="photo-count-badge" class="text-[11px] font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full">0 / 20 photos</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="photo-slots">
+          <div class="photo-slot relative aspect-square rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 hover:border-teal-500 overflow-hidden transition">
+            <label class="w-full h-full cursor-pointer flex flex-col items-center justify-center p-2 text-center">
+              <input type="file" accept="image/*" data-slot="0" class="photo-input hidden" />
+              <img class="slot-img hidden absolute inset-0 w-full h-full object-cover" alt="Main cover preview" />
+              <span class="slot-label text-xs font-semibold text-stone-600">+ Main Photo</span>
+              <span class="slot-sub text-[10px] text-stone-400 mt-0.5">Front view</span>
+            </label>
+            <button type="button" data-clear-slot="0" class="slot-clear hidden absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white text-xs font-bold flex items-center justify-center hover:bg-black" aria-label="Remove photo">✕</button>
+          </div>
+          <div class="photo-slot relative aspect-square rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 hover:border-teal-500 overflow-hidden transition">
+            <label class="w-full h-full cursor-pointer flex flex-col items-center justify-center p-2 text-center">
+              <input type="file" accept="image/*" data-slot="1" class="photo-input hidden" />
+              <img class="slot-img hidden absolute inset-0 w-full h-full object-cover" alt="Back view preview" />
+              <span class="slot-label text-xs font-semibold text-stone-600">+ Back View</span>
+              <span class="slot-sub text-[10px] text-stone-400 mt-0.5">Optional</span>
+            </label>
+            <button type="button" data-clear-slot="1" class="slot-clear hidden absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white text-xs font-bold flex items-center justify-center hover:bg-black" aria-label="Remove photo">✕</button>
+          </div>
+          <div class="photo-slot relative aspect-square rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 hover:border-teal-500 overflow-hidden transition">
+            <label class="w-full h-full cursor-pointer flex flex-col items-center justify-center p-2 text-center">
+              <input type="file" accept="image/*" data-slot="2" class="photo-input hidden" />
+              <img class="slot-img hidden absolute inset-0 w-full h-full object-cover" alt="Fabric close-up preview" />
+              <span class="slot-label text-xs font-semibold text-stone-600">+ Fabric / Detail</span>
+              <span class="slot-sub text-[10px] text-stone-400 mt-0.5">Optional</span>
+            </label>
+            <button type="button" data-clear-slot="2" class="slot-clear hidden absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white text-xs font-bold flex items-center justify-center hover:bg-black" aria-label="Remove photo">✕</button>
+          </div>
+          <div class="photo-slot relative aspect-square rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 hover:border-teal-500 overflow-hidden transition">
+            <label class="w-full h-full cursor-pointer flex flex-col items-center justify-center p-2 text-center">
+              <input type="file" accept="image/*" data-slot="3" class="photo-input hidden" />
+              <img class="slot-img hidden absolute inset-0 w-full h-full object-cover" alt="Size tag preview" />
+              <span class="slot-label text-xs font-semibold text-stone-600">+ Tag / Fit</span>
+              <span class="slot-sub text-[10px] text-stone-400 mt-0.5">Optional</span>
+            </label>
+            <button type="button" data-clear-slot="3" class="slot-clear hidden absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white text-xs font-bold flex items-center justify-center hover:bg-black" aria-label="Remove photo">✕</button>
+          </div>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-dashed border-stone-300 bg-stone-50/70 px-3 py-2.5">
+          <div class="text-xs text-stone-600">
+            <span class="font-semibold text-stone-800">Want to show more angles?</span> Add up to 20 photos total (same as Etsy).
+          </div>
+          <label for="extra-photos-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-stone-300 text-xs font-semibold text-teal-700 hover:border-teal-500 hover:bg-teal-50 transition">
+            <span>+ Add More Photos</span>
+          </label>
+          <input id="extra-photos-input" type="file" accept="image/*" multiple class="hidden" />
+        </div>
+        <div id="extra-photos-grid" class="hidden grid grid-cols-4 sm:grid-cols-6 gap-2 mt-2.5"></div>
+      </div>
+
+      <!-- Two 10-Second Video Slots -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-xs font-semibold text-stone-700">10-Second Video Slots (2 slots • Great for showing fit &amp; fabric)</label>
+          <span class="text-[11px] text-teal-700 font-medium">Max 10s each</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 p-3 flex flex-col items-center justify-center text-center min-h-[120px]">
+            <video id="video-preview-0" controls class="hidden w-full max-h-36 rounded-lg mb-2 bg-black"></video>
+            <label for="video-input-0" class="cursor-pointer text-xs font-semibold text-teal-700 hover:underline">
+              🎬 Upload Video 1 (10s Fit / Try-On)
+            </label>
+            <input id="video-input-0" type="file" accept="video/*" data-vslot="0" class="video-input hidden" />
+            <p id="video-status-0" class="text-[11px] text-stone-400 mt-1">MP4, MOV, or WebM • up to 10 sec</p>
+          </div>
+          <div class="rounded-xl border-2 border-dashed border-stone-300 bg-stone-50 p-3 flex flex-col items-center justify-center text-center min-h-[120px]">
+            <video id="video-preview-1" controls class="hidden w-full max-h-36 rounded-lg mb-2 bg-black"></video>
+            <label for="video-input-1" class="cursor-pointer text-xs font-semibold text-teal-700 hover:underline">
+              🎬 Upload Video 2 (10s Fabric / Detail)
+            </label>
+            <input id="video-input-1" type="file" accept="video/*" data-vslot="1" class="video-input hidden" />
+            <p id="video-status-1" class="text-[11px] text-stone-400 mt-1">MP4, MOV, or WebM • up to 10 sec</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- AI Listing Helper (Drafts Title & Description in 1 click) -->
+      <div class="bg-gradient-to-r from-teal-50 to-sky-50 border border-teal-200 rounded-xl p-3.5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs font-bold text-teal-950">✨ AI Listing Helper — Write Your Title &amp; Description Faster</p>
+          <span class="text-[11px] text-teal-700 font-medium">Type a few words &amp; tap Auto-Write</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="ai-draft-notes" type="text" placeholder="e.g. black vintage hoodie soft fleece, or knit dog sweater, or budget PDF..." class="flex-1 min-w-[200px] px-3 py-2 text-xs bg-white border border-teal-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <button type="button" id="ai-write-btn" class="px-4 py-2 rounded-lg text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 transition whitespace-nowrap shadow-sm">
+            ✨ Auto-Write Title &amp; Description
+          </button>
+        </div>
+      </div>
+
+      <!-- Title, Type & Price -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="sm:col-span-2">
+          <div class="flex items-center justify-between mb-1">
+            <label for="item-title" class="text-xs font-semibold text-stone-700">Item Title *</label>
+            <span id="title-char-count" class="text-[11px] text-stone-400">0 / 80</span>
+          </div>
+          <input id="item-title" type="text" maxlength="80" required placeholder="e.g. Heavyweight Vintage-Wash Hoodie" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div>
+          <label for="item-price" class="block text-xs font-semibold text-stone-700 mb-1">Price ($) *</label>
+          <input id="item-price" type="number" min="1" step="0.01" required placeholder="38" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <p id="payout-preview" class="text-xs font-semibold text-emerald-700 mt-1">You keep: $0.00 (98%)</p>
+        </div>
+      </div>
+
+      <!-- Delivery Type & Garment Sizes -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="item-type" class="block text-xs font-semibold text-stone-700 mb-1">How will buyers get it?</label>
+          <select id="item-type" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="physical-local">📦 US &amp; Worldwide Shipping + Local Meetup OK</option>
+            <option value="physical">📦 Physical Product (US &amp; Worldwide Shipping)</option>
+            <option value="local">📍 Local Meetup Only ($0 shipping)</option>
+            <option value="digital">⚡ Digital Download (Instant file)</option>
+          </select>
+        </div>
+
+        <!-- Beginner-Friendly International Shipping Helper -->
+        <div id="intl-helper-wrap" class="sm:col-span-2 bg-sky-50/80 border border-sky-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-sky-950">🌍 Shipping Outside the US? (England, Italy, Canada &amp; more)</p>
+              <p class="text-[11px] text-sky-800">Don't cancel international orders—check exact postage by size &amp; weight in 30 seconds:</p>
+            </div>
+            <button type="button" id="toggle-intl-guide-btn" class="text-xs font-semibold text-sky-800 underline hover:text-sky-950">
+              Show 3-Step Guide
+            </button>
+          </div>
+
+          <!-- Direct Official Rate Calculators -->
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="https://postcalc.usps.com/" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-sky-200 text-sky-900 hover:bg-sky-100 transition">
+              📮 USPS International Calculator ↗
+            </a>
+            <a href="https://www.pirateship.com/rates" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-sky-200 text-sky-900 hover:bg-sky-100 transition">
+              🏴‍☠️ Pirate Ship (Discounted Export Rates) ↗
+            </a>
+          </div>
+
+          <!-- Expandable 3-Step Beginner Guide -->
+          <div id="intl-guide-body" class="hidden pt-2 border-t border-sky-200 text-xs text-sky-950 space-y-1.5">
+            <p><strong>1. Weigh &amp; measure your box/mailer:</strong> Put your packed item on a kitchen scale (in oz or lbs) and measure Length × Width × Height in inches.</p>
+            <p><strong>2. Check exact postage:</strong> Tap <em>USPS International Calculator</em> or <em>Pirate Ship</em> above, enter the destination country (like United Kingdom or Italy), weight, and box size to see the exact price.</p>
+            <p><strong>3. Customs form is easy:</strong> When you buy the label online through USPS or Pirate Ship, just type what's inside (e.g., <em>"Cotton T-Shirt"</em>) and its price—it prints right on the shipping label.</p>
+          </div>
+        </div>
+
+        <div id="size-picker-wrap" class="sm:col-span-2 bg-stone-50 border border-stone-200 rounded-xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-stone-700">Available Sizes (Tap presets—no typing needed)</span>
+            <button type="button" id="clear-sizes-btn" class="text-[11px] font-semibold text-stone-500 hover:text-stone-800 underline">Clear all</button>
+          </div>
+          <div id="size-pills" class="space-y-2.5">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-wide">Adult</span>
+                <button type="button" data-group="adult" class="select-group-btn text-[11px] font-semibold text-teal-700 hover:underline">Select all Adult</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-size="XS" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">XS</button>
+                <button type="button" data-size="S" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">S</button>
+                <button type="button" data-size="M" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">M</button>
+                <button type="button" data-size="L" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">L</button>
+                <button type="button" data-size="XL" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">XL</button>
+                <button type="button" data-size="2XL" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">2XL</button>
+                <button type="button" data-size="3XL" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">3XL</button>
+                <button type="button" data-size="4XL" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">4XL</button>
+                <button type="button" data-size="5XL" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">5XL</button>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-wide">Youth (YXS – YXL)</span>
+                <button type="button" data-group="youth" class="select-group-btn text-[11px] font-semibold text-teal-700 hover:underline">Select all Youth</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-size="YXS" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">YXS</button>
+                <button type="button" data-size="YS" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">YS</button>
+                <button type="button" data-size="YM" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">YM</button>
+                <button type="button" data-size="YL" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">YL</button>
+                <button type="button" data-size="YXL" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">YXL</button>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-wide">Baby &amp; Toddler (Newborn – 5T)</span>
+                <button type="button" data-group="toddler" class="select-group-btn text-[11px] font-semibold text-teal-700 hover:underline">Select all Baby/Toddler</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-size="NB" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">NB</button>
+                <button type="button" data-size="0-3M" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">0-3M</button>
+                <button type="button" data-size="3-6M" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">3-6M</button>
+                <button type="button" data-size="6-12M" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">6-12M</button>
+                <button type="button" data-size="12-18M" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">12-18M</button>
+                <button type="button" data-size="18-24M" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">18-24M</button>
+                <button type="button" data-size="2T" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">2T</button>
+                <button type="button" data-size="3T" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">3T</button>
+                <button type="button" data-size="4T" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">4T</button>
+                <button type="button" data-size="5T" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">5T</button>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-wide">Hats &amp; Caps</span>
+                <button type="button" data-group="hats" class="select-group-btn text-[11px] font-semibold text-teal-700 hover:underline">Select all Hats</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-size="One Size" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">One Size</button>
+                <button type="button" data-size="S/M" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">S/M</button>
+                <button type="button" data-size="L/XL" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">L/XL</button>
+                <button type="button" data-size="Adjustable" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">Adjustable</button>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[11px] font-semibold text-stone-500 uppercase tracking-wide">Dog &amp; Pet Apparel (XXS – XXL)</span>
+                <button type="button" data-group="dog" class="select-group-btn text-[11px] font-semibold text-teal-700 hover:underline">Select all Dog Sizes</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" data-size="Dog XXS" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">Dog XXS</button>
+                <button type="button" data-size="Dog XS" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">Dog XS</button>
+                <button type="button" data-size="Dog S" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">Dog S</button>
+                <button type="button" data-size="Dog M" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">Dog M</button>
+                <button type="button" data-size="Dog L" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">Dog L</button>
+                <button type="button" data-size="Dog XL" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">Dog XL</button>
+                <button type="button" data-size="Dog XXL" class="size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border">Dog XXL</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label for="item-desc" class="text-xs font-semibold text-stone-700">Item Description *</label>
+          <span id="desc-char-count" class="text-[11px] text-stone-400">0 / 1,000 characters</span>
+        </div>
+        <textarea id="item-desc" rows="3" maxlength="1000" required placeholder="Describe the fit, fabric, or what's included (up to 1,000 characters)..." class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+      </div>
+
+      <!-- Processing & Shipping Window Picker -->
+      <div id="processing-picker-wrap" class="bg-stone-50 border border-stone-200 rounded-xl p-3.5 space-y-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="item-processing" class="text-xs font-semibold text-stone-700">Processing Time (How long you need to make &amp; pack it)</label>
+          <span class="text-[11px] text-stone-500">Shown to buyers before checkout</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <select id="item-processing" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="1-3 business days">Ready to ship: 1–3 business days</option>
+            <option value="3-5 business days">Made to order: 3–5 business days</option>
+            <option value="5-7 business days">Custom handmade: 5–7 business days</option>
+            <option value="1-2 weeks">Detailed custom: 1–2 weeks</option>
+          </select>
+          <input id="item-processing-custom" type="text" placeholder="Or type your own window (e.g. Ships in 4 days)" class="w-full px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+      </div>
+
+      <!-- Etsy-style Return & Cancellation Policy Picker -->
+      <div class="bg-stone-50 border border-stone-200 rounded-xl p-3.5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="item-policy" class="text-xs font-semibold text-stone-700">Return &amp; Cancellation Policy (Shown to buyers)</label>
+          <span class="text-[11px] text-stone-500">Pick a preset—no legal writing needed</span>
+        </div>
+        <select id="item-policy" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+          <option value="7-day">7-Day Returns (Buyer pays return shipping • Cancel before shipping)</option>
+          <option value="14-day">14-Day Returns or Exchanges (Flexible • Cancel before shipping)</option>
+          <option value="exchange-only">Exchanges Only within 7 Days (Great for sizing swaps)</option>
+          <option value="no-refunds">No Refunds / Final Sale (Handmade, Made-to-Order, or Digital)</option>
+        </select>
+        <input id="item-policy-note" type="text" placeholder="Optional extra note (e.g. Custom-printed tees are final sale unless damaged)" class="w-full px-3 py-1.5 text-xs border border-stone-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+      </div>
+
+      <!-- Beginner Feature: Optional Gift Note / Personalization -->
+      <div class="rounded-xl border border-stone-200 bg-stone-50 px-3 py-2.5">
+        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-stone-800">
+          <input id="item-allow-note" type="checkbox" checked class="rounded border-stone-300 text-teal-600 focus:ring-teal-500" />
+          <span>🎁 Allow buyers to add a gift note or personalization (e.g. pet name or initials)</span>
+        </label>
+      </div>
+
+      <!-- Advanced Mode Extra Fields -->
+      <div id="advanced-fields" class="hidden pt-4 border-t border-stone-200 space-y-3">
+        <p class="text-xs font-bold uppercase tracking-wider text-teal-700">Advanced Seller Tools</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="item-stock" class="block text-xs font-semibold text-stone-700 mb-1">Stock Quantity</label>
+            <input id="item-stock" type="number" min="1" value="10" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="item-weight" class="block text-xs font-semibold text-stone-700 mb-1">Package Weight (oz)</label>
+            <input id="item-weight" type="number" min="1" placeholder="e.g. 14" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+          <div>
+            <label for="item-social" class="block text-xs font-semibold text-stone-700 mb-1">Social Handle (IG/TikTok)</label>
+            <input id="item-social" type="text" placeholder="@baythread" class="w-full px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-3">
+          <label for="item-boost" class="block text-xs font-semibold text-stone-700 mb-1">Optional Flat-Rate Ad Boost (Never auto-renews)</label>
+          <select id="item-boost" class="w-full px-3 py-2 text-xs border border-stone-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+            <option value="none">No Boost ($0 — standard listing)</option>
+            <option value="spotlight-5">3-Day KindoFinds Spotlight ($5 flat)</option>
+            <option value="social-15">7-Day Social &amp; Search Boost — IG, TikTok, Pinterest ($15 flat)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <p class="text-xs text-stone-500">No listing fee • Published items appear in Shop Finds right away.</p>
+        <button type="submit" class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 transition shadow-sm">
+          Publish to KindoFinds
+        </button>
+      </div>
+    </form>
+    </div>
+  </section>
+
+  <!-- 3B. ORDERS, RETURNS & REFUNDS VIEW -->
+  <section id="orders-view" class="hidden max-w-4xl w-full mx-auto px-4 py-6 flex-1 space-y-5">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-2xl font-bold text-stone-900">Orders, Returns &amp; Refunds</h2>
+        <p class="text-sm text-stone-500">Test both sides: cancel or request a return as a buyer, or ship, cancel &amp; refund as a seller.</p>
+      </div>
+      <div class="flex items-center gap-1 bg-white border border-stone-200 p-1 rounded-full shadow-sm">
+        <button id="orders-role-buyer" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-teal-600 text-white transition">
+          Buyer Orders
+        </button>
+        <button id="orders-role-seller" type="button" class="px-3.5 py-1.5 rounded-full text-xs font-semibold text-stone-600 hover:text-stone-900 transition">
+          Seller Fulfillment
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-stone-200 p-3.5 shadow-sm flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-xs font-bold text-stone-800">📧 Shipping Alert Email (No Spam)</p>
+        <p class="text-[11px] text-stone-500">Buyers &amp; sellers only receive order, tracking, and shipping updates here.</p>
+      </div>
+      <div class="flex items-center gap-2 flex-1 sm:flex-initial min-w-[240px]">
+        <input id="orders-alert-email" type="email" placeholder="Enter your email for shipping alerts..." class="w-full sm:w-64 px-3 py-1.5 text-xs border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        <button id="save-alert-email-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 whitespace-nowrap">Save</button>
+      </div>
+    </div>
+    <div id="orders-list" class="space-y-3">
+      <!-- Orders rendered by JS -->
+    </div>
+  </section>
+
+  <!-- 4. ITEM DETAIL MODAL: Shows photos, 10s videos, sizes & shop bio -->
+  <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-xl border border-stone-200 my-auto">
+      <div id="modal-banner" class="h-48 flex items-center justify-center relative overflow-hidden">
+        <span id="modal-emoji" class="text-6xl select-none"></span>
+        <img id="modal-main-img" src="" alt="Item preview" class="hidden w-full h-full object-cover" />
+        <button id="close-modal-btn" aria-label="Close details" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-stone-700 flex items-center justify-center font-bold shadow-sm">
+          ✕
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5 mb-2">
+              <span id="modal-badge" class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full"></span>
+              <span id="modal-verified" class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200">
+                ✓ ID Verified Seller
+              </span>
+              <span id="modal-seller-badges" class="inline-flex flex-wrap items-center gap-1"></span>
+            </div>
+            <h3 id="modal-title" class="text-xl font-bold text-stone-900"></h3>
+          </div>
+          <p id="modal-price" class="text-2xl font-bold text-stone-900 whitespace-nowrap"></p>
+        </div>
+
+        <!-- Uploaded Photos & 10s Videos Strip (if any) -->
+        <div id="modal-media-strip" class="hidden space-y-2">
+          <div id="modal-thumbs" class="flex gap-2 overflow-x-auto pb-1"></div>
+          <div id="modal-videos" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        </div>
+
+        <p id="modal-desc" class="text-sm text-stone-700 leading-relaxed"></p>
+
+        <!-- Garment Size Selector (if sizes exist) -->
+        <div id="modal-note-wrap" class="space-y-1">
+          <label for="modal-buyer-note" class="block text-xs font-semibold text-stone-700">🎁 Gift Note or Personalization (Optional)</label>
+          <input id="modal-buyer-note" type="text" placeholder="e.g. Embroider 'Luna' on collar, or Happy Birthday!" class="w-full px-3 py-1.5 text-xs border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div id="modal-sizes-wrap" class="hidden">
+          <p class="text-xs font-semibold text-stone-700 mb-1.5">Select Size:</p>
+          <div id="modal-sizes" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Safe Meetup Spot & Time Picker (shown when localMeetup is true) -->
+        <div id="modal-meetup-wrap" class="hidden p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+          <p class="text-xs font-bold text-emerald-950">📍 Local Meetup Option ($0 Shipping • Safe Public Spot)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select id="modal-meetup-spot" class="px-2.5 py-1.5 text-xs border border-emerald-200 rounded-lg bg-white">
+              <option value="Ship to me (Standard)">📦 Ship to me instead</option>
+              <option value="Public Coffee Shop">☕ Meet at Public Coffee Shop</option>
+              <option value="Local Library Entrance">📚 Meet at Local Library</option>
+              <option value="Police Safe-Exchange Zone">🛡️ Police Safe-Exchange Zone</option>
+            </select>
+            <select id="modal-meetup-time" class="px-2.5 py-1.5 text-xs border border-emerald-200 rounded-lg bg-white">
+              <option value="This Weekend">🗓️ This Weekend</option>
+              <option value="Today Afternoon">🕒 Today Afternoon</option>
+              <option value="Tomorrow Morning">🌤️ Tomorrow Morning</option>
+              <option value="Flexible / Message Seller">💬 Flexible (Message Seller)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Verified Buyer Reviews -->
+        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 space-y-2">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold text-stone-800">★ Verified Buyer Reviews</p>
+            <span id="modal-review-avg" class="text-xs font-semibold text-amber-600">★ 5.0</span>
+          </div>
+          <div id="modal-reviews-list" class="space-y-1.5 text-xs text-stone-600"></div>
+          <div class="flex items-center gap-1.5 pt-1">
+            <select id="new-review-stars" class="px-2 py-1 text-xs border border-stone-200 rounded-lg bg-white">
+              <option value="5">★★★★★</option>
+              <option value="4">★★★★☆</option>
+              <option value="3">★★★☆☆</option>
+              <option value="2">★★☆☆☆</option>
+              <option value="1">★☆☆☆☆</option>
+            </select>
+            <input id="new-review-text" type="text" placeholder="Leave a quick review..." class="flex-1 min-w-0 px-2.5 py-1 text-xs border border-stone-200 rounded-lg bg-white" />
+            <button type="button" id="add-review-btn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-stone-900 text-white hover:bg-stone-800">Post</button>
+          </div>
+        </div>
+
+        <!-- Seller Profile Card (Logo, Name, Location, Bio) -->
+        <div class="p-3 rounded-xl bg-stone-50 border border-stone-200 flex items-start justify-between gap-3">
+          <div class="flex items-start gap-3">
+            <div id="modal-seller-logo" class="w-10 h-10 rounded-full bg-teal-100 text-teal-800 flex items-center justify-center font-bold text-sm overflow-hidden shrink-0"></div>
+            <div class="text-xs">
+              <p id="modal-seller" class="font-bold text-stone-900"></p>
+              <p id="modal-seller-bio" class="text-stone-600 mt-0.5"></p>
+            </div>
+          </div>
+          <button type="button" id="visit-shop-btn" class="shrink-0 text-xs font-semibold text-teal-700 hover:underline whitespace-nowrap">
+            Visit Shop →
+          </button>
+        </div>
+
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-stone-700 space-y-1">
+          <p id="modal-delivery" class="font-medium text-stone-900"></p>
+          <p id="modal-processing" class="font-medium text-stone-700"></p>
+          <p id="modal-policy" class="font-medium text-teal-800"></p>
+          <p id="modal-fee-note"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button id="modal-message-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-teal-700 bg-teal-50 border border-teal-200 hover:bg-teal-100 transition">
+            💬 Message Seller
+          </button>
+          <div class="flex items-center gap-2">
+            <button id="modal-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 transition">
+              Close
+            </button>
+            <button id="modal-add-cart-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-stone-800 bg-amber-100 hover:bg-amber-200 transition">
+              + Cart
+            </button>
+            <button id="modal-action-btn" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-white bg-teal-600 hover:bg-teal-700 transition shadow-sm">
+              Buy Now
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4B. PERSONALIZED SELLER STOREFRONT MODAL -->
+  <div id="storefront-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="sf-shop-name">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-xl border border-stone-200 my-auto">
+      <div id="sf-banner" class="relative p-6 text-white bg-gradient-to-r from-teal-600 to-emerald-500">
+        <img id="sf-banner-img" src="" alt="" class="hidden absolute inset-0 w-full h-full object-cover opacity-35" />
+        <button id="close-sf-btn" aria-label="Close storefront" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/90 hover:bg-white text-stone-800 flex items-center justify-center font-bold shadow-sm">
+          ✕
+        </button>
+        <div class="relative flex items-center gap-4">
+          <div id="sf-logo" class="w-16 h-16 rounded-full bg-white/20 backdrop-blur border-2 border-white/50 flex items-center justify-center font-bold text-2xl overflow-hidden shrink-0"></div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h3 id="sf-shop-name" class="text-xl font-bold"></h3>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/20 backdrop-blur">✓ Verified Shop</span>
+            </div>
+            <p id="sf-tagline" class="text-sm text-white/90 mt-0.5"></p>
+            <p id="sf-location" class="text-xs text-white/80 mt-1"></p>
+            <div id="sf-trust-badges" class="flex flex-wrap items-center gap-1.5 mt-2"></div>
+          </div>
+        </div>
+      </div>
+      <div class="p-5 space-y-4">
+        <div id="sf-vacation-banner" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 text-xs font-semibold text-amber-900"></div>
+        <p id="sf-bio" class="text-sm text-stone-700"></p>
+        <div id="sf-social-row" class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-stone-50 border border-stone-200">
+          <div id="sf-social-badges" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+          <button type="button" id="sf-copy-link-btn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 transition whitespace-nowrap">
+            🔗 Copy &amp; Share Shop Link
+          </button>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-2.5">Items from this shop</h4>
+          <div id="sf-items-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4C. SIDE MESSAGES DRAWER (Buyer <-> Seller Chat) -->
+  <aside id="chat-drawer" class="fixed inset-y-0 right-0 z-50 w-full max-w-sm bg-white border-l border-stone-200 shadow-2xl hidden flex-col" aria-label="Messages">
+    <div class="p-4 border-b border-stone-200 flex items-center justify-between bg-stone-50">
+      <div class="min-w-0">
+        <h3 id="chat-peer-name" class="font-bold text-stone-900 text-sm truncate">Messages</h3>
+        <p id="chat-topic" class="text-xs text-stone-500 truncate">Direct chat between buyer &amp; seller</p>
+      </div>
+      <button id="close-chat-btn" aria-label="Close messages" class="w-8 h-8 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 flex items-center justify-center font-bold">
+        ✕
+      </button>
+    </div>
+
+    <!-- Thread Tabs -->
+    <div id="chat-thread-list" class="px-3 py-2 border-b border-stone-100 flex gap-1.5 overflow-x-auto bg-white">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Messages Feed -->
+    <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-2.5 bg-stone-50/60">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Quick Tap Replies -->
+    <div id="chat-quick-replies" class="px-3 py-2 border-t border-stone-100 flex gap-1.5 overflow-x-auto bg-white">
+      <button type="button" class="quick-msg-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-stone-100 text-stone-700 hover:bg-teal-50 hover:text-teal-800 whitespace-nowrap">Is this still available?</button>
+      <button type="button" class="quick-msg-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-stone-100 text-stone-700 hover:bg-teal-50 hover:text-teal-800 whitespace-nowrap">Can we meet locally?</button>
+      <button type="button" class="quick-msg-btn px-2.5 py-1 rounded-full text-[11px] font-medium bg-stone-100 text-stone-700 hover:bg-teal-50 hover:text-teal-800 whitespace-nowrap">What are the measurements?</button>
+    </div>
+
+    <!-- Send Form -->
+    <form id="chat-form" class="p-3 border-t border-stone-200 flex items-center gap-2 bg-white">
+      <label for="chat-input" class="sr-only">Type a message</label>
+      <input id="chat-input" type="text" placeholder="Write a friendly message..." class="flex-1 px-3 py-2 text-sm border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+      <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-teal-600 text-white hover:bg-teal-700 transition">
+        Send
+      </button>
+    </form>
+  </aside>
+
+  <!-- 4D. FLOATING FRIENDLY HELP CHAT AGENT ("Ask Kindo") -->
+  <div class="fixed bottom-5 left-5 z-40">
+    <button id="open-help-btn" type="button" class="px-4 py-2.5 rounded-full bg-stone-900 text-white text-xs sm:text-sm font-semibold shadow-lg hover:bg-stone-800 transition flex items-center gap-2">
+      <span>🤖</span>
+      <span>Ask Kindo Help</span>
+    </button>
+
+    <div id="help-box" class="hidden mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-stone-200 shadow-2xl overflow-hidden flex-col">
+      <div class="p-3.5 bg-teal-600 text-white flex items-center justify-between">
+        <div>
+          <p class="font-bold text-sm">Kindo Help Assistant</p>
+          <p class="text-[11px] text-teal-100">Friendly answers for buyers &amp; sellers</p>
+        </div>
+        <button id="close-help-btn" type="button" aria-label="Close help" class="w-7 h-7 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-xs font-bold">✕</button>
+      </div>
+      <div id="help-messages" class="p-3 space-y-2 max-h-60 overflow-y-auto bg-stone-50 text-xs">
+        <div class="bg-white border border-stone-200 rounded-xl p-2.5 text-stone-700">
+          Hi! I'm Kindo. Tap a question below or type your own—no question is too basic!
+        </div>
+      </div>
+      <div id="help-chips" class="px-3 py-2 border-t border-stone-100 flex flex-wrap gap-1.5 bg-white">
+        <button type="button" data-q="fees" class="help-chip px-2.5 py-1 rounded-full text-[11px] font-medium bg-stone-100 hover:bg-teal-50 text-stone-700">What are the fees?</button>
+        <button type="button" data-q="intl" class="help-chip px-2.5 py-1 rounded-full text-[11px] font-medium bg-stone-100 hover:bg-teal-50 text-stone-700">How do I ship overseas?</button>
+        <button type="button" data-q="meetup" class="help-chip px-2.5 py-1 rounded-full text-[11px] font-medium bg-stone-100 hover:bg-teal-50 text-stone-700">Are local meetups safe?</button>
+        <button type="button" data-q="copycat" class="help-chip px-2.5 py-1 rounded-full text-[11px] font-medium bg-stone-100 hover:bg-teal-50 text-stone-700">How are top sellers protected?</button>
+      </div>
+      <form id="help-form" class="p-2.5 border-t border-stone-200 flex gap-2 bg-white">
+        <input id="help-input" type="text" placeholder="Ask a question..." class="flex-1 px-3 py-1.5 text-xs border border-stone-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700">Ask</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4E. SHOPPING CART MODAL -->
+  <div id="cart-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="cart-modal-title">
+    <div class="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-xl border border-stone-200 my-auto">
+      <div class="p-4 border-b border-stone-200 flex items-center justify-between bg-stone-50">
+        <h3 id="cart-modal-title" class="font-bold text-stone-900">🛒 Your KindoFinds Cart</h3>
+        <button id="close-cart-btn" type="button" aria-label="Close cart" class="w-8 h-8 rounded-full bg-white border border-stone-200 text-stone-700 hover:bg-stone-100 flex items-center justify-center font-bold">✕</button>
+      </div>
+      <div id="cart-items-list" class="p-4 space-y-2.5 max-h-72 overflow-y-auto"></div>
+      <div class="p-4 border-t border-stone-200 bg-stone-50 space-y-2.5">
+        <div class="text-xs text-stone-600 space-y-1">
+          <div class="flex justify-between"><span>Items Subtotal</span><span id="cart-subtotal" class="font-semibold text-stone-800">$0.00</span></div>
+          <div class="flex justify-between"><span>Combined Weight</span><span id="cart-weight" class="font-semibold text-stone-800">0 oz</span></div>
+          <div class="flex justify-between"><span>Weight-Based Shipping</span><span id="cart-shipping" class="font-semibold text-teal-700">$0.00</span></div>
+        </div>
+        <div class="pt-2 border-t border-stone-200 flex items-center gap-2">
+          <input id="cart-promo-input" type="text" placeholder="Promo code (try WELCOME10)" class="flex-1 px-3 py-1.5 text-xs border border-stone-200 rounded-xl bg-white uppercase" />
+          <button id="apply-promo-btn" type="button" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-stone-900 text-white hover:bg-stone-800">Apply</button>
+        </div>
+        <div id="cart-discount-row" class="hidden flex justify-between text-xs text-emerald-700 font-semibold">
+          <span>Promo Discount</span><span id="cart-discount">-$0.00</span>
+        </div>
+        <div class="pt-2 border-t border-stone-200">
+          <label for="cart-buyer-email" class="block text-xs font-semibold text-stone-700 mb-1">Buyer Email for Shipping Alerts <span class="font-normal text-stone-400">(Shipping updates only — no spam)</span></label>
+          <input id="cart-buyer-email" type="email" placeholder="buyer@example.com" class="w-full px-3 py-2 text-xs border border-stone-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+        </div>
+        <div class="pt-2 border-t border-stone-200 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs text-stone-500">Order Total</p>
+            <p id="cart-total" class="text-lg font-bold text-stone-900">$0.00</p>
+          </div>
+          <button id="checkout-cart-btn" type="button" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-teal-600 text-white hover:bg-teal-700 transition shadow-sm">
+            Place Bundle Order
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. TOAST MESSAGE -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-stone-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg max-w-sm">
+    <span id="toast-message"></span>
+  </div>
+
+  <!-- 6. JAVASCRIPT -->
+  <!-- 4E. GOOGLE SEARCH RESULT PREVIEW MODAL -->
+  <div id="google-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="gp-title">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-xl border border-stone-200 space-y-4 my-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="gp-title" class="text-base font-bold text-stone-900">🔍 How KindoFinds Looks on Google</h3>
+          <p class="text-xs text-stone-500">Clean, trustworthy search snippet designed to attract both buyers and makers.</p>
+        </div>
+        <button id="close-gp-btn" type="button" aria-label="Close Google preview" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold">✕</button>
+      </div>
+
+      <!-- Simulated Google Search Card -->
+      <div class="rounded-2xl border border-stone-200 bg-stone-50/70 p-4 sm:p-5 space-y-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-7 h-7 rounded-full bg-teal-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">K</div>
+          <div class="leading-tight">
+            <p class="text-xs font-semibold text-stone-900">KindoFinds</p>
+            <p class="text-[11px] text-stone-500">https://www.kindofinds.com</p>
+          </div>
+        </div>
+        <p class="text-lg font-medium text-blue-700 hover:underline cursor-pointer leading-snug">
+          KindoFinds — Handmade Goods, Digital Finds &amp; Local Meetups (2% Fee)
+        </p>
+        <p class="text-xs text-stone-600 leading-relaxed">
+          Shop unique handmade items, garments, pet gear &amp; instant downloads from ID-verified US sellers. Makers keep <strong>98%</strong> — beginners pay <strong>$0 fees</strong> on their first $500.
+        </p>
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-stone-200 text-xs">
+          <div class="p-2 rounded-lg bg-white border border-stone-200">
+            <p class="font-semibold text-blue-700">Shop Local &amp; Handmade</p>
+            <p class="text-[11px] text-stone-500">Safe local meetups or US shipping.</p>
+          </div>
+          <div class="p-2 rounded-lg bg-white border border-stone-200">
+            <p class="font-semibold text-blue-700">Sell for Just 2%</p>
+            <p class="text-[11px] text-stone-500">Keep 98% + AI listing helper.</p>
+          </div>
+          <div class="p-2 rounded-lg bg-white border border-stone-200">
+            <p class="font-semibold text-blue-700">ID-Verified &amp; Bot-Safe</p>
+            <p class="text-[11px] text-stone-500">Protected photos &amp; private stats.</p>
+          </div>
+          <div class="p-2 rounded-lg bg-white border border-stone-200">
+            <p class="font-semibold text-blue-700">Instant Digital Finds</p>
+            <p class="text-[11px] text-stone-500">Planners, art &amp; printable guides.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-end">
+        <button id="done-gp-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-stone-900 text-white hover:bg-stone-800">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const items = [
+      {
+        id: 1,
+        weightOz: 12,
+        title: "Speckled Ceramic Pour-Over Mug",
+        seller: "Clay & Kiln Studio",
+        sellerBio: "Wheel-thrown stoneware mugs and bowls crafted in small batches in Berkeley.",
+        sellerLogo: "",
+        location: "Berkeley, CA",
+        verified: true,
+        price: 28,
+        type: "physical",
+        localMeetup: true,
+        emoji: "☕",
+        bg: "from-amber-100 to-orange-100",
+        photos: [],
+        videos: [],
+        sizes: [],
+        description: "Hand-thrown stoneware mug with a warm matte glaze. Dishwasher safe and holds 12 oz.",
+        deliveryInfo: "Ships within the US ($5) or free local meetup in Berkeley, CA."
+      },
+      {
+        id: 2,
+        weightOz: 0,
+        title: "Minimalist Weekly Budget Planner (PDF)",
+        seller: "Paperless Studio",
+        sellerBio: "Clean digital templates to help organize your week and savings.",
+        sellerLogo: "",
+        location: "Digital Worldwide",
+        verified: true,
+        price: 7,
+        type: "digital",
+        localMeetup: false,
+        emoji: "📄",
+        bg: "from-sky-100 to-indigo-100",
+        photos: [],
+        videos: [],
+        sizes: [],
+        description: "Printable & tablet-ready PDF planner with monthly trackers, savings jars, and expense logs.",
+        deliveryInfo: "Instant digital download immediately after purchase."
+      },
+      {
+        id: 3,
+        weightOz: 0,
+        title: "Potted Monstera Deliciosa (Medium)",
+        seller: "Sunny Porch Plants",
+        sellerBio: "Healthy indoor houseplants propagated locally in Oakland.",
+        sellerLogo: "",
+        location: "Oakland, CA",
+        verified: true,
+        price: 32,
+        type: "local",
+        localMeetup: true,
+        emoji: "🪴",
+        bg: "from-emerald-100 to-teal-100",
+        photos: [],
+        videos: [],
+        sizes: [],
+        description: "Healthy rooted Monstera in a 6-inch terracotta pot. Available for safe local handoff.",
+        deliveryInfo: "Local meetup only near Lake Merritt, Oakland, CA."
+      },
+      {
+        id: 4,
+        weightOz: 0,
+        title: "30 Watercolor Brushes for Procreate",
+        seller: "Lina Draws",
+        sellerBio: "Illustrator sharing custom digital brush packs and paper textures.",
+        sellerLogo: "",
+        location: "Digital Worldwide",
+        verified: true,
+        price: 12,
+        type: "digital",
+        localMeetup: false,
+        emoji: "🎨",
+        bg: "from-purple-100 to-pink-100",
+        photos: [],
+        videos: [],
+        sizes: [],
+        description: "Realistic wet-on-wet watercolor brushes plus 4 cold-press paper texture canvases.",
+        deliveryInfo: "Instant .brushset file download—no shipping required."
+      },
+      {
+        id: 5,
+        weightOz: 16,
+        title: "Heavyweight Organic Cotton Sweatshirt",
+        seller: "Loom & Meadow",
+        sellerBio: "Cozy small-batch garments sewn and dyed in El Cerrito.",
+        sellerLogo: "",
+        location: "El Cerrito, CA",
+        verified: true,
+        price: 46,
+        type: "physical",
+        localMeetup: true,
+        emoji: "🧥",
+        bg: "from-rose-100 to-amber-100",
+        photos: [],
+        videos: [],
+        sizes: ["S", "M", "L", "XL"],
+        description: "Soft 100% organic cotton fleece crewneck sweatshirt with relaxed drop-shoulder fit.",
+        deliveryInfo: "Ships within the US in 2 days ($6) or meet locally at El Cerrito Plaza."
+      },
+      {
+        id: 6,
+        weightOz: 0,
+        title: "Refurbished Mid-Century Desk Lamp",
+        seller: "Vintage Finds East Bay",
+        sellerBio: "Restored mid-century lighting and home accents for local pickup.",
+        sellerLogo: "",
+        location: "Richmond, CA",
+        verified: true,
+        price: 55,
+        type: "local",
+        localMeetup: true,
+        emoji: "💡",
+        bg: "from-yellow-100 to-stone-200",
+        photos: [],
+        videos: [],
+        sizes: [],
+        description: "1970s brass-accented metal desk lamp, rewired and tested with a warm LED bulb included.",
+        deliveryInfo: "Local pickup or coffee-shop meetup in Richmond / Albany."
+      },
+      {
+        id: 7,
+        weightOz: 8,
+        title: "Cozy Rib-Knit Dog Sweater",
+        seller: "Paw & Thread",
+        sellerBio: "Handmade pet sweaters and bandanas crafted for pups of every size.",
+        sellerLogo: "",
+        location: "Albany, CA",
+        verified: true,
+        price: 26,
+        type: "physical",
+        localMeetup: true,
+        emoji: "🐶",
+        bg: "from-orange-100 to-amber-100",
+        photos: [],
+        videos: [],
+        sizes: ["Dog XXS", "Dog XS", "Dog S", "Dog M", "Dog L", "Dog XL", "Dog XXL"],
+        description: "Soft stretchy knit sweater with belly-friendly cut, sized from tiny Teacup pups to big Golden Retrievers.",
+        deliveryInfo: "Ships within the US ($4) or free local meetup in Albany, CA."
+      },
+      {
+        id: 8,
+        weightOz: 6,
+        title: "Embroidered Corduroy Dad Hat",
+        seller: "Bay Thread Apparel",
+        sellerBio: "Small-batch embroidered caps and streetwear made in the East Bay.",
+        sellerLogo: "",
+        location: "El Cerrito, CA",
+        verified: true,
+        price: 24,
+        type: "physical",
+        localMeetup: true,
+        emoji: "🧢",
+        bg: "from-teal-100 to-cyan-100",
+        photos: [],
+        videos: [],
+        sizes: ["S/M", "L/XL", "Adjustable"],
+        description: "100% cotton corduroy cap with custom chain-stitch embroidery and brass strap buckle.",
+        deliveryInfo: "Ships within the US in 2 days ($4) or local meetup at El Cerrito Plaza."
+      }
+    ];
+
+    const policyLabels = {
+      "7-day": "7-Day Returns (Cancel before shipping • Buyer pays return shipping)",
+      "14-day": "14-Day Returns or Exchanges (Cancel before shipping)",
+      "exchange-only": "Exchanges Only within 7 Days (Cancel before shipping)",
+      "no-refunds": "No Refunds / Final Sale (Handmade, Made-to-Order, or Digital)"
+    };
+
+    const orders = [
+      {
+        id: 1000,
+        title: "Embroidered Corduroy Dad Hat",
+        seller: "Loom & Meadow",
+        buyer: "Sam K. (Verified ✓)",
+        price: 24,
+        size: "Adjustable",
+        policy: "7-day",
+        processing: "1-3 business days",
+        shipBy: "Yesterday (Overdue)",
+        dueStatus: "overdue",
+        steps: { packed: true, labeled: false },
+        tracking: "",
+        status: "Pending Shipment"
+      },
+      {
+        id: 1001,
+        title: "Heavyweight Organic Cotton Sweatshirt",
+        seller: "Loom & Meadow",
+        buyer: "Alex M. (Verified ✓)",
+        price: 46,
+        size: "M",
+        policy: "7-day",
+        processing: "3-5 business days",
+        shipBy: "Today",
+        dueStatus: "today",
+        steps: { packed: false, labeled: false },
+        tracking: "",
+        status: "Pending Shipment"
+      },
+      {
+        id: 1002,
+        title: "Cozy Rib-Knit Dog Sweater",
+        seller: "Paw & Thread",
+        buyer: "Jamie R. (Verified ✓)",
+        price: 26,
+        size: "Dog S",
+        policy: "no-refunds",
+        processing: "1-3 business days",
+        shipBy: "Dec 14, 2026",
+        steps: { packed: true, labeled: true },
+        tracking: "9400 1112 0255 8819 00",
+        status: "Shipped"
+      }
+    ];
+
+    // App state
+    const favorites = new Set();
+    const cart = [];
+    let activeFilter = "all";
+    let searchQuery = "";
+    let selectedItem = null;
+    let selectedSize = "";
+    let ordersRole = "buyer";
+    let toastTimer = null;
+    const chatThreads = [
+      {
+        id: "clay",
+        peer: "Clay & Kiln Studio",
+        topic: "Speckled Ceramic Pour-Over Mug",
+        messages: [
+          { from: "them", text: "Hi! Let me know if you want to pick up in Berkeley or have it shipped 😊" }
+        ]
+      },
+      {
+        id: "alex",
+        peer: "Alex M. (Buyer)",
+        topic: "Order #1001 • Heavyweight Sweatshirt",
+        unread: true,
+        isBuyer: true,
+        messages: [
+          { from: "them", text: "Hi! Just checking when this will ship?" }
+        ]
+      },
+      {
+        id: "sam",
+        peer: "Sam K. (Buyer)",
+        topic: "Order #1000 • Corduroy Dad Hat",
+        unread: true,
+        isBuyer: true,
+        messages: [
+          { from: "them", text: "Hi! Could you share the tracking number when it goes out?" }
+        ]
+      }
+    ];
+    let sellerRenewals = [
+      { id: 1, title: "Embroidered Corduroy Dad Hat", expiresIn: "Expired today" },
+      { id: 2, title: "Cozy Rib-Knit Dog Sweater", expiresIn: "Expires in 2 days" }
+    ];
+    let activeThreadId = "clay";
+
+    // Seller form draft state
+    let sellerLogoUrl = "";
+    let sellerBannerUrl = "";
+    let sellerTheme = "from-teal-600 to-emerald-500";
+    const MAX_PHOTOS = 20;
+    let uploadedPhotos = ["", "", "", ""];
+    let extraPhotos = [];
+    function getAllUploadedPhotos() {
+      return [...uploadedPhotos.filter(Boolean), ...extraPhotos].slice(0, MAX_PHOTOS);
+    }
+    const uploadedVideos = ["", ""];
+    const selectedSizes = new Set(["M", "L"]);
+
+    function switchView(view) {
+      const buyerView = document.getElementById("buyer-view");
+      const sellerView = document.getElementById("seller-view");
+      const ordersView = document.getElementById("orders-view");
+      const searchWrap = document.getElementById("search-wrap");
+      const filterBar = document.getElementById("filter-bar");
+      const buyerBtn = document.getElementById("nav-buyer-btn");
+      const sellerBtn = document.getElementById("nav-seller-btn");
+      const ordersBtn = document.getElementById("nav-orders-btn");
+
+      const activeCls = "px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-stone-900 text-white transition whitespace-nowrap";
+      const idleCls = "px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-stone-700 hover:text-stone-900 transition whitespace-nowrap";
+
+      buyerView.classList.toggle("hidden", view !== "buyer");
+      sellerView.classList.toggle("hidden", view !== "seller");
+      ordersView.classList.toggle("hidden", view !== "orders");
+      searchWrap.classList.toggle("hidden", view !== "buyer");
+      filterBar.classList.toggle("hidden", view !== "buyer");
+
+      buyerBtn.className = view === "buyer" ? activeCls : idleCls;
+      sellerBtn.className = view === "seller" ? activeCls : idleCls;
+      ordersBtn.className = view === "orders" ? activeCls : idleCls;
+
+      if (view === "orders") renderOrders();
+      if (view === "seller") renderSellerTasks();
+    }
+
+    function getBadgeInfo(item) {
+      if (item.type === "digital") {
+        return { label: "⚡ Digital Download", classes: "bg-sky-100 text-sky-800" };
+      }
+      if (item.type === "local") {
+        return { label: "📍 Local Meetup", classes: "bg-emerald-100 text-emerald-800" };
+      }
+      return {
+        label: item.localMeetup ? "📦 Physical • Local OK" : "📦 Physical Product",
+        classes: "bg-amber-100 text-amber-800"
+      };
+    }
+
+    function renderItems() {
+      const grid = document.getElementById("product-grid");
+      const emptyState = document.getElementById("empty-state");
+      const resultsCount = document.getElementById("results-count");
+
+      const filtered = items.filter((item) => {
+        const matchesFilter =
+          activeFilter === "all" ||
+          (activeFilter === "favorites"
+            ? favorites.has(item.id)
+            : activeFilter === "local"
+              ? item.localMeetup
+              : item.type === activeFilter);
+        const q = searchQuery.trim().toLowerCase();
+        const matchesSearch =
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.seller.toLowerCase().includes(q) ||
+          item.location.toLowerCase().includes(q) ||
+          item.description.toLowerCase().includes(q);
+        return matchesFilter && matchesSearch;
+      });
+
+      resultsCount.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? "item" : "items"}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+      grid.innerHTML = filtered
+        .map((item) => {
+          const badge = getBadgeInfo(item);
+          const hasPhoto = item.photos && item.photos.length > 0;
+          const mediaHtml = hasPhoto
+            ? `<img src="${item.photos[0]}" alt="${item.title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform" />`
+            : `<span class="text-5xl group-hover:scale-110 transition-transform select-none">${item.emoji}</span>`;
+
+          return `
+            <article
+              data-item-id="${item.id}"
+              class="item-card group bg-white rounded-2xl border border-stone-200 overflow-hidden shadow-sm hover:shadow-md hover:border-teal-300 transition cursor-pointer flex flex-col"
+            >
+              <div class="h-44 bg-gradient-to-br ${item.bg} flex items-center justify-center relative overflow-hidden">
+                ${mediaHtml}
+                <span class="absolute top-3 left-3 text-xs font-semibold px-2.5 py-1 rounded-full ${badge.classes}">
+                  ${badge.label}
+                </span>
+                <div class="absolute top-3 right-3 flex items-center gap-1.5">
+                  ${item.verified ? `<span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-white/90 text-teal-800 shadow-sm">✓ Verified</span>` : ""}
+                  <button type="button" data-fav-id="${item.id}" aria-label="Save to favorites" class="fav-btn w-7 h-7 rounded-full bg-white/90 hover:bg-white flex items-center justify-center text-sm shadow-sm transition">
+                    ${favorites.has(item.id) ? "❤️" : "🤍"}
+                  </button>
+                </div>
+              </div>
+              <div class="p-4 flex-1 flex flex-col justify-between">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="font-semibold text-stone-900 leading-snug">${item.title}</h3>
+                    <span class="font-bold text-stone-900 whitespace-nowrap">$${Number(item.price).toFixed(2).replace(/\.00$/, "")}</span>
+                  </div>
+                  <p class="text-xs text-stone-500 mt-1">${item.seller} • ${item.location}</p>
+                  <p class="text-sm text-stone-600 mt-2 line-clamp-2">${item.description}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between text-xs">
+                  <span class="text-emerald-700 font-medium">Seller keeps $${(item.price * 0.98).toFixed(2)} (2% fee)</span>
+                  <span class="text-teal-700 font-semibold group-hover:underline">View →</span>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function openModal(itemId) {
+      const item = items.find((i) => i.id === Number(itemId));
+      if (!item) return;
+      selectedItem = item;
+      selectedSize = item.sizes && item.sizes.length ? item.sizes[0] : "";
+
+      const badge = getBadgeInfo(item);
+      const modal = document.getElementById("detail-modal");
+      const banner = document.getElementById("modal-banner");
+      const mainImg = document.getElementById("modal-main-img");
+      const emojiEl = document.getElementById("modal-emoji");
+
+      banner.className = `h-48 flex items-center justify-center relative overflow-hidden bg-gradient-to-br ${item.bg}`;
+      if (item.photos && item.photos.length > 0) {
+        mainImg.src = item.photos[0];
+        mainImg.classList.remove("hidden");
+        emojiEl.classList.add("hidden");
+      } else {
+        mainImg.classList.add("hidden");
+        emojiEl.classList.remove("hidden");
+        emojiEl.textContent = item.emoji;
+      }
+
+      // Media strip (extra photos + 10s videos)
+      const mediaStrip = document.getElementById("modal-media-strip");
+      const thumbsEl = document.getElementById("modal-thumbs");
+      const videosEl = document.getElementById("modal-videos");
+      const hasExtraMedia = (item.photos && item.photos.length > 1) || (item.videos && item.videos.length > 0);
+      mediaStrip.classList.toggle("hidden", !hasExtraMedia);
+      thumbsEl.innerHTML = (item.photos || [])
+        .map((src, idx) => `<button type="button" data-thumb-idx="${idx}" class="modal-thumb-btn w-14 h-14 rounded-lg overflow-hidden border-2 ${idx === 0 ? "border-teal-600" : "border-stone-200 hover:border-teal-400"} shrink-0 transition"><img src="${src}" class="w-full h-full object-cover" alt="Product photo ${idx + 1}" /></button>`)
+        .join("");
+      videosEl.innerHTML = (item.videos || [])
+        .map((src) => `<video src="${src}" controls class="w-full max-h-36 rounded-lg bg-black"></video>`)
+        .join("");
+
+      const badgeEl = document.getElementById("modal-badge");
+      badgeEl.textContent = badge.label;
+      badgeEl.className = `inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full ${badge.classes}`;
+
+      document.getElementById("modal-verified").classList.toggle("hidden", !item.verified);
+      const msb = document.getElementById("modal-seller-badges");
+      if (msb) {
+        const b = [];
+        if (chatThreads.filter((t) => t.isBuyer && t.unread).length === 0) {
+          b.push(`<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sky-50 text-sky-800 border border-sky-200">⚡ Fast Communicator</span>`);
+        }
+        if (orders.filter((o) => o.status === "Pending Shipment" && o.dueStatus === "overdue").length === 0) {
+          b.push(`<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200">🚀 Fast Shipper</span>`);
+        }
+        msb.innerHTML = b.join("");
+      }
+      document.getElementById("modal-title").textContent = item.title;
+      document.getElementById("modal-price").textContent = `$${Number(item.price).toFixed(2).replace(/\.00$/, "")}`;
+      document.getElementById("modal-desc").textContent = item.description;
+      const noteWrap = document.getElementById("modal-note-wrap");
+      const noteInp = document.getElementById("modal-buyer-note");
+      if (noteWrap && noteInp) {
+        noteWrap.classList.toggle("hidden", item.allowNote === false);
+        noteInp.value = "";
+      }
+
+      // Sizes
+      const sizesWrap = document.getElementById("modal-sizes-wrap");
+      const sizesEl = document.getElementById("modal-sizes");
+      if (item.sizes && item.sizes.length > 0) {
+        sizesWrap.classList.remove("hidden");
+        sizesEl.innerHTML = item.sizes
+          .map((sz, idx) => `<button type="button" data-msize="${sz}" class="modal-size-btn px-3 py-1 rounded-lg text-xs font-semibold border ${idx === 0 ? "bg-stone-900 text-white border-stone-900" : "bg-stone-50 text-stone-700 border-stone-200"}">${sz}</button>`)
+          .join("");
+      } else {
+        sizesWrap.classList.add("hidden");
+      }
+
+      // Seller bio & logo
+      const logoEl = document.getElementById("modal-seller-logo");
+      if (item.sellerLogo) {
+        logoEl.innerHTML = `<img src="${item.sellerLogo}" alt="${item.seller}" class="w-full h-full object-cover" />`;
+      } else {
+        logoEl.textContent = item.seller.charAt(0).toUpperCase();
+      }
+      document.getElementById("modal-seller").textContent = `${item.seller} • ${item.location}`;
+      document.getElementById("modal-seller-bio").textContent = item.sellerBio || "Independent creator on KindoFinds.";
+
+      // Safe Meetup Spot & Time Picker
+      const meetupWrap = document.getElementById("modal-meetup-wrap");
+      const spotSelect = document.getElementById("modal-meetup-spot");
+      if (item.localMeetup) {
+        meetupWrap.classList.remove("hidden");
+        spotSelect.value = item.type === "local" ? "Public Coffee Shop" : "Ship to me (Standard)";
+      } else {
+        meetupWrap.classList.add("hidden");
+      }
+
+      // Reviews
+      if (!item.reviews) {
+        item.reviews = [
+          { stars: 5, author: "Maya K. (Verified ✓)", text: "Super friendly seller and arrived just as described!" }
+        ];
+      }
+      renderModalReviews(item);
+
+      document.getElementById("modal-delivery").textContent = item.deliveryInfo;
+      const procText = item.type === "digital" ? "Instant delivery (no waiting)" : (item.processing || "1-3 business days");
+      document.getElementById("modal-processing").textContent = `Processing window: ${procText}`;
+      const pKey = item.policy || (item.type === "digital" ? "no-refunds" : "7-day");
+      const pText = policyLabels[pKey] || policyLabels["7-day"];
+      document.getElementById("modal-policy").textContent = `Policy: ${pText}${item.policyNote ? " — " + item.policyNote : ""}`;
+      const fee = (item.price * 0.02).toFixed(2);
+      const payout = (item.price * 0.98).toFixed(2);
+      document.getElementById("modal-fee-note").textContent = `Low-fee breakdown: $${fee} platform fee (2%) • Seller receives $${payout}.`;
+
+      const actionBtn = document.getElementById("modal-action-btn");
+      if (item.type === "digital") {
+        actionBtn.textContent = "Buy & Instant Download";
+      } else if (item.type === "local") {
+        actionBtn.textContent = "Request Local Meetup";
+      } else {
+        actionBtn.textContent = "Buy or Request Meetup";
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeModal() {
+      const modal = document.getElementById("detail-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+      selectedItem = null;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      document.getElementById("toast-message").textContent = message;
+      toast.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add("hidden");
+      }, 3500);
+    }
+
+    function renderSellerTasks() {
+      const container = document.getElementById("seller-top-tasks");
+      const badge = document.getElementById("tasks-total-badge");
+      if (!container) return;
+
+      const overdueOrders = orders.filter((o) => o.status === "Pending Shipment" && o.dueStatus === "overdue");
+      const todayOrders = orders.filter((o) => o.status === "Pending Shipment" && o.dueStatus === "today");
+      const unreadBuyers = chatThreads.filter((t) => t.isBuyer && t.unread);
+      const totalTasks = overdueOrders.length + todayOrders.length + unreadBuyers.length + sellerRenewals.length;
+
+      if (badge) {
+        badge.textContent = totalTasks === 0 ? "✓ All caught up!" : `${totalTasks} ${totalTasks === 1 ? "task" : "tasks"} to check`;
+        badge.className = totalTasks === 0
+          ? "text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200"
+          : "text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-900 border border-amber-200";
+      }
+
+      const navUnread = document.getElementById("nav-unread-badge");
+      if (navUnread) {
+        navUnread.textContent = unreadBuyers.length;
+        navUnread.classList.toggle("hidden", unreadBuyers.length === 0);
+      }
+
+      const msgRem = document.getElementById("seller-msg-reminder");
+      if (msgRem) {
+        msgRem.classList.toggle("hidden", unreadBuyers.length === 0);
+        if (unreadBuyers.length > 0) {
+          document.getElementById("seller-msg-reminder-title").textContent =
+            `💬 Reminder: ${unreadBuyers.length} buyer ${unreadBuyers.length === 1 ? "question needs" : "questions need"} a reply`;
+          document.getElementById("seller-msg-reminder-sub").textContent =
+            `${unreadBuyers[0].peer} asked about ${unreadBuyers[0].topic}. Reply to earn your ⚡ Fast Communicator badge!`;
+        }
+      }
+
+      const badgesGrid = document.getElementById("seller-badges-grid");
+      if (badgesGrid) {
+        const fastReplierEarned = unreadBuyers.length === 0;
+        const fastShipperEarned = overdueOrders.length === 0;
+        badgesGrid.innerHTML = `
+          <div class="rounded-xl border p-3 flex items-center justify-between gap-2 ${fastReplierEarned ? "border-sky-200 bg-sky-50/70" : "border-stone-200 bg-stone-50"}">
+            <div>
+              <p class="text-xs font-bold ${fastReplierEarned ? "text-sky-900" : "text-stone-700"}">⚡ Fast Communicator Badge</p>
+              <p class="text-[11px] text-stone-600 mt-0.5">${fastReplierEarned ? "Active! Buyers see this badge on your listings." : `Reply to ${unreadBuyers.length} waiting buyer message${unreadBuyers.length === 1 ? "" : "s"} to unlock.`}</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${fastReplierEarned ? "bg-sky-600 text-white" : "bg-stone-200 text-stone-700"}">${fastReplierEarned ? "Earned ✓" : "In Progress"}</span>
+          </div>
+          <div class="rounded-xl border p-3 flex items-center justify-between gap-2 ${fastShipperEarned ? "border-emerald-200 bg-emerald-50/70" : "border-amber-200 bg-amber-50/70"}">
+            <div>
+              <p class="text-xs font-bold ${fastShipperEarned ? "text-emerald-900" : "text-amber-900"}">🚀 Fast Shipper Badge</p>
+              <p class="text-[11px] text-stone-600 mt-0.5">${fastShipperEarned ? "Active! 100% on-time shipping." : `Ship ${overdueOrders.length} overdue order to restore badge.`}</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${fastShipperEarned ? "bg-emerald-600 text-white" : "bg-amber-200 text-amber-900"}">${fastShipperEarned ? "Earned ✓" : "Needs Action"}</span>
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <div class="rounded-xl border ${overdueOrders.length ? "border-rose-200 bg-rose-50/70" : "border-stone-200 bg-stone-50"} p-3 flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold ${overdueOrders.length ? "text-rose-900" : "text-stone-700"}">⏰ Overdue Orders</span>
+              <span class="text-sm font-extrabold ${overdueOrders.length ? "text-rose-700" : "text-stone-500"}">${overdueOrders.length}</span>
+            </div>
+            <p class="text-[11px] text-stone-600 mt-1">${overdueOrders.length ? `${overdueOrders[0].title} (${overdueOrders[0].shipBy})` : "No overdue shipments!"}</p>
+          </div>
+          <button type="button" data-task-act="go-orders" class="task-act-btn w-full py-1.5 rounded-lg text-xs font-semibold ${overdueOrders.length ? "bg-rose-600 text-white hover:bg-rose-700" : "bg-white border border-stone-200 text-stone-700 hover:bg-stone-100"} transition">
+            ${overdueOrders.length ? "Ship Overdue →" : "View Orders"}
+          </button>
+        </div>
+
+        <div class="rounded-xl border ${todayOrders.length ? "border-amber-200 bg-amber-50/70" : "border-stone-200 bg-stone-50"} p-3 flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold ${todayOrders.length ? "text-amber-900" : "text-stone-700"}">📦 Ship Today</span>
+              <span class="text-sm font-extrabold ${todayOrders.length ? "text-amber-700" : "text-stone-500"}">${todayOrders.length}</span>
+            </div>
+            <p class="text-[11px] text-stone-600 mt-1">${todayOrders.length ? `${todayOrders[0].title} • Due today` : "All today's orders shipped!"}</p>
+          </div>
+          <button type="button" data-task-act="go-orders" class="task-act-btn w-full py-1.5 rounded-lg text-xs font-semibold ${todayOrders.length ? "bg-amber-600 text-white hover:bg-amber-700" : "bg-white border border-stone-200 text-stone-700 hover:bg-stone-100"} transition">
+            ${todayOrders.length ? "Fulfill Today →" : "Check Orders"}
+          </button>
+        </div>
+
+        <div class="rounded-xl border ${unreadBuyers.length ? "border-teal-200 bg-teal-50/70" : "border-stone-200 bg-stone-50"} p-3 flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold ${unreadBuyers.length ? "text-teal-900" : "text-stone-700"}">💬 Buyer Messages</span>
+              <span class="text-sm font-extrabold ${unreadBuyers.length ? "text-teal-700" : "text-stone-500"}">${unreadBuyers.length}</span>
+            </div>
+            <p class="text-[11px] text-stone-600 mt-1">${unreadBuyers.length ? `${unreadBuyers[0].peer}: "${unreadBuyers[0].messages[0].text.slice(0, 34)}..."` : "No unread buyer messages."}</p>
+          </div>
+          <button type="button" data-task-act="read-messages" class="task-act-btn w-full py-1.5 rounded-lg text-xs font-semibold ${unreadBuyers.length ? "bg-teal-600 text-white hover:bg-teal-700" : "bg-white border border-stone-200 text-stone-700 hover:bg-stone-100"} transition">
+            ${unreadBuyers.length ? "Read &amp; Reply →" : "Open Messages"}
+          </button>
+        </div>
+
+        <div class="rounded-xl border ${sellerRenewals.length ? "border-indigo-200 bg-indigo-50/70" : "border-stone-200 bg-stone-50"} p-3 flex flex-col justify-between gap-2">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold ${sellerRenewals.length ? "text-indigo-900" : "text-stone-700"}">↻ Renew Listings</span>
+              <span class="text-sm font-extrabold ${sellerRenewals.length ? "text-indigo-700" : "text-stone-500"}">${sellerRenewals.length}</span>
+            </div>
+            <p class="text-[11px] text-stone-600 mt-1">${sellerRenewals.length ? `${sellerRenewals[0].title} (${sellerRenewals[0].expiresIn})` : "All listings active &amp; current!"}</p>
+          </div>
+          <button type="button" data-task-act="renew-next" class="task-act-btn w-full py-1.5 rounded-lg text-xs font-semibold ${sellerRenewals.length ? "bg-indigo-600 text-white hover:bg-indigo-700" : "bg-white border border-stone-200 text-stone-700 hover:bg-stone-100"} transition" ${sellerRenewals.length ? "" : "disabled"}>
+            ${sellerRenewals.length ? "↻ Renew Next Listing" : "✓ All Renewed"}
+          </button>
+        </div>
+      `;
+    }
+
+    document.getElementById("seller-top-tasks").addEventListener("click", (e) => {
+      const btn = e.target.closest(".task-act-btn");
+      if (!btn) return;
+      const act = btn.dataset.taskAct;
+      if (act === "go-orders") {
+        ordersRole = "seller";
+        document.getElementById("orders-role-seller").className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white transition";
+        document.getElementById("orders-role-buyer").className = "px-3.5 py-1.5 rounded-full text-xs font-semibold text-stone-600 hover:text-stone-900 transition";
+        switchView("orders");
+      } else if (act === "read-messages") {
+        const nextThread = chatThreads.find((t) => t.isBuyer && t.unread) || chatThreads.find((t) => t.isBuyer) || chatThreads[0];
+        if (nextThread) {
+          nextThread.unread = false;
+          openChatWith(nextThread.peer, nextThread.topic);
+        }
+        renderSellerTasks();
+      } else if (act === "renew-next") {
+        if (sellerRenewals.length > 0) {
+          const renewed = sellerRenewals.shift();
+          showToast(`Renewed "${renewed.title}" for another 4 months!`);
+          renderSellerTasks();
+        }
+      }
+    });
+
+    document.getElementById("reminder-reply-btn").addEventListener("click", () => {
+      const nextThread = chatThreads.find((t) => t.isBuyer && t.unread) || chatThreads.find((t) => t.isBuyer) || chatThreads[0];
+      if (nextThread) openChatWith(nextThread.peer, nextThread.topic);
+    });
+
+    document.getElementById("reminder-email-btn").addEventListener("click", () => {
+      const sellerEmail = document.getElementById("shop-email").value.trim();
+      const unreadCount = chatThreads.filter((t) => t.isBuyer && t.unread).length;
+      if (sellerEmail) {
+        showToast(`Email reminder sent to ${sellerEmail} for ${unreadCount} unreplied buyer question${unreadCount === 1 ? "" : "s"}!`);
+      } else {
+        showToast("Reminder queued! Add your email in My Shop Profile to receive email alerts.");
+      }
+    });
+
+    function renderOrders() {
+      document.getElementById("orders-count").textContent = orders.length;
+      const list = document.getElementById("orders-list");
+      list.innerHTML = orders
+        .map((o) => {
+          const statusColor =
+            o.status === "Refunded" || o.status === "Cancelled & Refunded"
+              ? "bg-rose-100 text-rose-800"
+              : o.status === "Return Requested"
+                ? "bg-amber-100 text-amber-800"
+                : o.status === "Shipped"
+                  ? "bg-emerald-100 text-emerald-800"
+                  : "bg-sky-100 text-sky-800";
+          const policyText = policyLabels[o.policy] || policyLabels["7-day"];
+
+          let actionsHtml = "";
+          if (ordersRole === "buyer") {
+            if (o.status === "Pending Shipment") {
+              actionsHtml = `<button data-oid="${o.id}" data-act="buyer-cancel" class="order-act-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">Cancel Order</button>`;
+            } else if (o.status === "Shipped") {
+              if (o.policy === "no-refunds") {
+                actionsHtml = `<span class="text-xs text-stone-500 font-medium">Final Sale (No Refunds)</span>`;
+              } else {
+                actionsHtml = `<button data-oid="${o.id}" data-act="buyer-return" class="order-act-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">Request Return / Exchange</button>`;
+              }
+            }
+          } else {
+            if (o.status === "Pending Shipment") {
+              actionsHtml = `
+                <button data-oid="${o.id}" data-act="seller-ship" class="order-act-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700">Mark Shipped</button>
+                <button data-oid="${o.id}" data-act="seller-cancel" class="order-act-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">Cancel &amp; Refund</button>
+              `;
+            } else if (o.status === "Return Requested") {
+              actionsHtml = `<button data-oid="${o.id}" data-act="seller-refund" class="order-act-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700">Approve &amp; Refund $${o.price}</button>`;
+            } else if (o.status === "Shipped") {
+              actionsHtml = `<button data-oid="${o.id}" data-act="seller-refund" class="order-act-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-stone-100 text-stone-700 hover:bg-stone-200">Issue Goodwill Refund</button>`;
+            }
+          }
+
+          const shipStepsHtml = (ordersRole === "seller" && o.status === "Pending Shipment")
+            ? `
+              <div class="mt-3 pt-3 border-t border-stone-100 bg-stone-50 rounded-xl p-3 space-y-2 w-full">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="text-xs font-bold text-stone-800">Steps to Ship (Window: ${o.processing || "1-3 business days"})</p>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900">Ship by ${o.shipBy || "Dec 16, 2026"}</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+                  <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-stone-200 cursor-pointer">
+                    <input type="checkbox" data-oid="${o.id}" data-step="packed" class="ship-step-chk rounded text-teal-600" ${o.steps && o.steps.packed ? "checked" : ""} />
+                    <span>1. Pack &amp; Weigh</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2 rounded-lg bg-white border border-stone-200 cursor-pointer">
+                    <input type="checkbox" data-oid="${o.id}" data-step="labeled" class="ship-step-chk rounded text-teal-600" ${o.steps && o.steps.labeled ? "checked" : ""} />
+                    <span>2. Print Label</span>
+                  </label>
+                  <div class="flex items-center gap-1.5">
+                    <input type="text" data-oid="${o.id}" placeholder="3. Tracking # (optional)" value="${o.tracking || ""}" class="track-input w-full px-2.5 py-1.5 text-xs bg-white border border-stone-200 rounded-lg" />
+                  </div>
+                </div>
+              </div>
+            `
+            : "";
+
+          const trackingNote = o.tracking ? `<p class="text-[11px] text-emerald-700 font-medium">Tracking: ${o.tracking}</p>` : "";
+
+          let reviewReminderHtml = "";
+          if (o.status === "Shipped") {
+            if (o.reviewed) {
+              reviewReminderHtml = `
+                <div class="mt-2 rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 flex items-center justify-between gap-2 text-xs text-emerald-900">
+                  <span><strong class="text-amber-500">${"★".repeat(o.reviewRating || 5)}</strong> Reviewed: "${o.reviewText || "Great experience!"}"</span>
+                  <span class="text-[11px] font-semibold text-emerald-700">✓ Thank you</span>
+                </div>
+              `;
+            } else if (ordersRole === "buyer" && !o.reminderDismissed) {
+              reviewReminderHtml = `
+                <div class="mt-2 rounded-xl bg-amber-50 border border-amber-200 p-3 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <p class="text-xs font-bold text-amber-900">🔔 Review Reminder: How was your order from ${o.seller}?</p>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-oid="${o.id}" data-act="toggle-order-review" class="order-act-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-stone-900 text-white hover:bg-stone-800">★ Leave Review</button>
+                      <button type="button" data-oid="${o.id}" data-act="dismiss-reminder" class="order-act-btn px-2 py-1 rounded-lg text-[11px] font-medium text-amber-800 hover:bg-amber-100">Later</button>
+                    </div>
+                  </div>
+                  ${o.showReviewBox ? `
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                      <select id="order-review-stars-${o.id}" class="px-2 py-1.5 text-xs border border-amber-300 rounded-lg bg-white">
+                        <option value="5">★★★★★</option>
+                        <option value="4">★★★★☆</option>
+                        <option value="3">★★★☆☆</option>
+                        <option value="2">★★☆☆☆</option>
+                        <option value="1">★☆☆☆☆</option>
+                      </select>
+                      <input id="order-review-text-${o.id}" type="text" placeholder="Share how the item &amp; shipping were..." class="flex-1 min-w-[180px] px-2.5 py-1.5 text-xs border border-amber-300 rounded-lg bg-white" />
+                      <button type="button" data-oid="${o.id}" data-act="submit-order-review" class="order-act-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700">Post Review</button>
+                    </div>
+                  ` : ""}
+                </div>
+              `;
+            } else if (ordersRole === "seller") {
+              reviewReminderHtml = `
+                <div class="mt-2 rounded-xl bg-stone-50 border border-stone-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs text-stone-600">${o.reminderSent ? "✓ Friendly review reminder sent to buyer" : "Buyer hasn't reviewed this order yet"}</span>
+                  ${o.reminderSent ? "" : `<button type="button" data-oid="${o.id}" data-act="seller-remind" class="order-act-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200 hover:bg-amber-200">🔔 Send Review Reminder</button>`}
+                </div>
+              `;
+            }
+          }
+
+          return `
+            <div class="bg-white rounded-2xl border border-stone-200 p-4 shadow-sm space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-mono text-stone-400">#${o.id}</span>
+                    <h4 class="font-bold text-stone-900 text-sm">${o.title}${o.size ? ` (${o.size})` : ""}</h4>
+                    <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${statusColor}">${o.status}</span>
+                  </div>
+                  <p class="text-xs text-stone-500">Seller: ${o.seller} • Buyer: ${o.buyer} • <strong class="text-stone-800">$${o.price}</strong> • Ships within ${o.processing || "1-3 business days"}</p>
+                  <p class="text-[11px] text-teal-800">Policy: ${policyText}</p>
+                  ${trackingNote}
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${actionsHtml}
+                  <button data-oid="${o.id}" data-act="message" class="order-act-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200 hover:bg-teal-100">💬 Message ${ordersRole === "buyer" ? "Seller" : "Buyer"}</button>
+                </div>
+              </div>
+              ${shipStepsHtml}
+              ${reviewReminderHtml}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // Navigation & Filters
+    document.getElementById("nav-buyer-btn").addEventListener("click", () => switchView("buyer"));
+    document.getElementById("nav-seller-btn").addEventListener("click", () => switchView("seller"));
+    document.getElementById("nav-orders-btn").addEventListener("click", () => switchView("orders"));
+
+    document.getElementById("orders-role-buyer").addEventListener("click", () => {
+      ordersRole = "buyer";
+      document.getElementById("orders-role-buyer").className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-teal-600 text-white transition";
+      document.getElementById("orders-role-seller").className = "px-3.5 py-1.5 rounded-full text-xs font-semibold text-stone-600 hover:text-stone-900 transition";
+      renderOrders();
+      renderSellerTasks();
+    });
+
+    document.getElementById("orders-role-seller").addEventListener("click", () => {
+      ordersRole = "seller";
+      document.getElementById("orders-role-seller").className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white transition";
+      document.getElementById("orders-role-buyer").className = "px-3.5 py-1.5 rounded-full text-xs font-semibold text-stone-600 hover:text-stone-900 transition";
+      renderOrders();
+    });
+
+    document.getElementById("orders-list").addEventListener("change", (e) => {
+      const chk = e.target.closest(".ship-step-chk");
+      if (chk) {
+        const order = orders.find((o) => o.id === Number(chk.dataset.oid));
+        if (order) {
+          order.steps = order.steps || { packed: false, labeled: false };
+          order.steps[chk.dataset.step] = chk.checked;
+        }
+      }
+    });
+
+    document.getElementById("orders-list").addEventListener("input", (e) => {
+      const inp = e.target.closest(".track-input");
+      if (inp) {
+        const order = orders.find((o) => o.id === Number(inp.dataset.oid));
+        if (order) order.tracking = inp.value;
+      }
+    });
+
+    document.getElementById("orders-list").addEventListener("click", (e) => {
+      const btn = e.target.closest(".order-act-btn");
+      if (!btn) return;
+      const order = orders.find((o) => o.id === Number(btn.dataset.oid));
+      if (!order) return;
+      const act = btn.dataset.act;
+      if (act === "buyer-cancel") {
+        order.status = "Cancelled & Refunded";
+        showToast(`Order #${order.id} cancelled and $${order.price} refunded!`);
+      } else if (act === "buyer-return") {
+        order.status = "Return Requested";
+        showToast(`Return/exchange request sent to ${order.seller}.`);
+      } else if (act === "seller-ship") {
+        order.status = "Shipped";
+        const notifyEmail = order.buyerEmail || document.getElementById("orders-alert-email").value.trim() || document.getElementById("cart-buyer-email").value.trim();
+        showToast(notifyEmail ? `Order #${order.id} marked as Shipped! Shipping alert sent to ${notifyEmail}.` : `Order #${order.id} marked as Shipped!`);
+      } else if (act === "seller-cancel") {
+        order.status = "Cancelled & Refunded";
+        showToast(`Sale cancelled and $${order.price} refunded to buyer.`);
+      } else if (act === "seller-refund") {
+        order.status = "Refunded";
+        showToast(`$${order.price} refunded to ${order.buyer}!`);
+      } else if (act === "toggle-order-review") {
+        order.showReviewBox = !order.showReviewBox;
+      } else if (act === "dismiss-reminder") {
+        order.reminderDismissed = true;
+        showToast("Reminder snoozed—you can still review anytime from the item page.");
+      } else if (act === "submit-order-review") {
+        const stars = Number(document.getElementById(`order-review-stars-${order.id}`).value) || 5;
+        const text = (document.getElementById(`order-review-text-${order.id}`).value || "").trim() || "Great item and fast shipping!";
+        order.reviewed = true;
+        order.reviewRating = stars;
+        order.reviewText = text;
+        order.showReviewBox = false;
+        const matchedItem = items.find((it) => it.title === order.title || it.seller === order.seller);
+        if (matchedItem) {
+          matchedItem.reviews = matchedItem.reviews || [];
+          matchedItem.reviews.unshift({ author: order.buyer || "Verified Buyer", stars, text });
+        }
+        showToast(`Thanks for leaving a ${stars}★ review for ${order.seller}!`);
+      } else if (act === "seller-remind") {
+        order.reminderSent = true;
+        showToast(`Friendly review reminder sent to ${order.buyer}!`);
+      } else if (act === "message") {
+        const peerName = ordersRole === "buyer" ? order.seller : order.buyer;
+        openChatWith(peerName, `Order #${order.id} • ${order.title}`);
+        return;
+      }
+      renderOrders();
+    });
+
+    // Buyer Welcome Quick-Filters & Open Shop shortcut
+    document.querySelectorAll(".quick-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.quickFilter;
+        const barBtn = document.querySelector(`#filter-bar .filter-btn[data-filter="${target}"]`);
+        if (barBtn) barBtn.click();
+      });
+    });
+    document.getElementById("hero-sell-btn").addEventListener("click", () => {
+      switchView("seller");
+      switchSellerSection("list");
+    });
+
+    const gpModal = document.getElementById("google-preview-modal");
+    document.getElementById("open-google-preview-btn").addEventListener("click", () => {
+      gpModal.classList.remove("hidden");
+      gpModal.classList.add("flex");
+    });
+    ["close-gp-btn", "done-gp-btn"].forEach((id) => {
+      document.getElementById(id).addEventListener("click", () => {
+        gpModal.classList.add("hidden");
+        gpModal.classList.remove("flex");
+      });
+    });
+    gpModal.addEventListener("click", (e) => {
+      if (e.target.id === "google-preview-modal") {
+        gpModal.classList.add("hidden");
+        gpModal.classList.remove("flex");
+      }
+    });
+
+    document.getElementById("buyer-to-seller-btn").addEventListener("click", () => {
+      switchView("seller");
+      switchSellerSection("list");
+    });
+
+    function switchSellerSection(sec) {
+      const tasksEl = document.getElementById("seller-sec-tasks");
+      const shopEl = document.getElementById("seller-sec-shop");
+      const listEl = document.getElementById("seller-sec-list");
+      tasksEl.classList.toggle("hidden", sec !== "tasks" && sec !== "all");
+      shopEl.classList.toggle("hidden", sec !== "shop" && sec !== "all");
+      listEl.classList.toggle("hidden", sec !== "list" && sec !== "all");
+      document.querySelectorAll(".seller-tab-btn").forEach((b) => {
+        const active = b.dataset.ssec === sec;
+        if (b.dataset.ssec === "all") {
+          b.className = active
+            ? "seller-tab-btn ml-auto px-3 py-2 rounded-xl text-xs font-semibold bg-teal-600 text-white transition"
+            : "seller-tab-btn ml-auto px-3 py-2 rounded-xl text-xs font-semibold text-teal-700 hover:bg-teal-50 transition";
+        } else {
+          b.className = active
+            ? "seller-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-900 text-white transition"
+            : "seller-tab-btn px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-700 hover:bg-stone-100 transition";
+        }
+      });
+    }
+    document.getElementById("seller-subnav").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seller-tab-btn");
+      if (btn) switchSellerSection(btn.dataset.ssec);
+    });
+
+    document.getElementById("filter-bar").addEventListener("click", (e) => {
+      const btn = e.target.closest(".filter-btn");
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll(".filter-btn").forEach((b) => {
+        b.className = b === btn
+          ? "filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-stone-900 text-white transition whitespace-nowrap"
+          : "filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition whitespace-nowrap";
+      });
+      renderItems();
+    renderSellerTasks();
+    });
+
+    document.getElementById("search-input").addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      renderItems();
+    });
+
+    document.getElementById("reset-filters-btn").addEventListener("click", () => {
+      activeFilter = "all";
+      searchQuery = "";
+      document.getElementById("search-input").value = "";
+      document.querySelectorAll(".filter-btn").forEach((b) => {
+        b.className = b.dataset.filter === "all"
+          ? "filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-stone-900 text-white transition whitespace-nowrap"
+          : "filter-btn px-3.5 py-1.5 rounded-full text-sm font-medium bg-stone-100 text-stone-700 hover:bg-stone-200 transition whitespace-nowrap";
+      });
+      renderItems();
+    });
+
+    document.getElementById("product-grid").addEventListener("click", (e) => {
+      const favBtn = e.target.closest(".fav-btn");
+      if (favBtn) {
+        e.stopPropagation();
+        const id = Number(favBtn.dataset.favId);
+        if (favorites.has(id)) {
+          favorites.delete(id);
+          showToast("Removed from Favorites.");
+        } else {
+          favorites.add(id);
+          showToast("Saved to Favorites ❤️");
+        }
+        document.getElementById("fav-count").textContent = favorites.size;
+        renderItems();
+        return;
+      }
+      const card = e.target.closest(".item-card");
+      if (!card) return;
+      openModal(card.dataset.itemId);
+    });
+
+    document.getElementById("modal-sizes").addEventListener("click", (e) => {
+      const btn = e.target.closest(".modal-size-btn");
+      if (!btn) return;
+      selectedSize = btn.dataset.msize;
+      document.querySelectorAll(".modal-size-btn").forEach((b) => {
+        b.className = b === btn
+          ? "modal-size-btn px-3 py-1 rounded-lg text-xs font-semibold border bg-stone-900 text-white border-stone-900"
+          : "modal-size-btn px-3 py-1 rounded-lg text-xs font-semibold border bg-stone-50 text-stone-700 border-stone-200";
+      });
+    });
+
+    document.getElementById("close-modal-btn").addEventListener("click", closeModal);
+    document.getElementById("modal-cancel-btn").addEventListener("click", closeModal);
+    document.getElementById("detail-modal").addEventListener("click", (e) => {
+      if (e.target.id === "detail-modal") closeModal();
+    });
+
+    document.getElementById("modal-action-btn").addEventListener("click", () => {
+      if (!selectedItem) return;
+      const sizeText = selectedSize ? ` (Size ${selectedSize})` : "";
+      const chosenSpot = selectedItem.localMeetup ? document.getElementById("modal-meetup-spot").value : "";
+      const chosenTime = selectedItem.localMeetup ? document.getElementById("modal-meetup-time").value : "";
+      const isMeetup = selectedItem.localMeetup && chosenSpot !== "Ship to me (Standard)";
+      orders.unshift({
+        id: Math.floor(1003 + Math.random() * 899),
+        title: selectedItem.title + (isMeetup ? ` [Meetup: ${chosenSpot}, ${chosenTime}]` : ""),
+        seller: selectedItem.seller,
+        buyer: "You (Verified ✓)",
+        price: selectedItem.price,
+        size: selectedSize,
+        policy: selectedItem.policy || (selectedItem.type === "digital" ? "no-refunds" : "7-day"),
+        processing: isMeetup ? "Local Meetup" : (selectedItem.processing || "1-3 business days"),
+        shipBy: isMeetup ? chosenTime : ("In " + (selectedItem.processing || "1-3 business days")),
+        steps: { packed: false, labeled: false },
+        tracking: "",
+        status: selectedItem.type === "digital" ? "Delivered (Digital)" : (isMeetup ? "Meetup Requested" : "Pending Shipment")
+      });
+      document.getElementById("orders-count").textContent = orders.length;
+      if (selectedItem.type === "digital") {
+        showToast(`Ready to download "${selectedItem.title}"! Added to Orders.`);
+      } else if (selectedItem.type === "local") {
+        showToast(`Meetup request sent to ${selectedItem.seller}! Added to Orders.`);
+      } else {
+        showToast(`Order placed for "${selectedItem.title}"${sizeText}! Check Orders tab.`);
+      }
+      closeModal();
+    });
+
+    // Seller Studio: Beginner vs Advanced Mode Toggle
+    document.getElementById("mode-beginner-btn").addEventListener("click", () => {
+      document.getElementById("advanced-fields").classList.add("hidden");
+      document.querySelectorAll(".advanced-only").forEach((el) => el.classList.add("hidden"));
+      document.getElementById("mode-beginner-btn").className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-teal-600 text-white transition";
+      document.getElementById("mode-advanced-btn").className = "px-3.5 py-1.5 rounded-full text-xs font-semibold text-stone-600 hover:text-stone-900 transition";
+    });
+
+    document.getElementById("mode-advanced-btn").addEventListener("click", () => {
+      document.getElementById("advanced-fields").classList.remove("hidden");
+      document.querySelectorAll(".advanced-only").forEach((el) => el.classList.remove("hidden"));
+      document.getElementById("mode-advanced-btn").className = "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-stone-900 text-white transition";
+      document.getElementById("mode-beginner-btn").className = "px-3.5 py-1.5 rounded-full text-xs font-semibold text-stone-600 hover:text-stone-900 transition";
+    });
+
+    document.getElementById("copy-outreach-btn").addEventListener("click", () => {
+      const shop = document.getElementById("shop-name").value.trim() || "My KindoFinds Shop";
+      const code = document.getElementById("adv-promo-select").value;
+      const slug = (shop.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "shop");
+      const promoPart = code && code !== "NONE" ? ` Use code ${code} at checkout!` : "";
+      copyTextSafe(`Shop ${shop} on KindoFinds: https://kindofinds.com/shop/${slug}.${promoPart}`, "Copied buyer outreach post to clipboard!");
+    });
+
+    // Seller Studio: Shop Logo & Storefront Personalization
+    function makeShopSlug(name) {
+      return (name || "my-kindofinds-shop")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "") || "my-kindofinds-shop";
+    }
+
+    function copyTextSafe(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(label);
+        }).catch(() => {
+          fallbackCopy(text, label);
+        });
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    function fallbackCopy(text, label) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      showToast(label);
+    }
+
+    function updateMiniPreview() {
+      const name = document.getElementById("shop-name").value.trim() || "My KindoFinds Shop";
+      const tagline = document.getElementById("shop-tagline").value.trim() || "Handmade with love • Low fees & local pickup";
+      document.getElementById("mini-shop-name").textContent = name;
+      document.getElementById("mini-shop-tagline").textContent = tagline;
+      document.getElementById("shop-share-url").value = `https://kindofinds.com/shop/${makeShopSlug(name)}`;
+      const preview = document.getElementById("mini-storefront-preview");
+      preview.className = `relative rounded-xl overflow-hidden bg-gradient-to-r ${sellerTheme} text-white p-4 flex items-center gap-3 shadow-sm`;
+      const miniLogo = document.getElementById("mini-logo");
+      if (sellerLogoUrl) {
+        miniLogo.innerHTML = `<img src="${sellerLogoUrl}" alt="${name}" class="w-full h-full object-cover" />`;
+      } else {
+        miniLogo.textContent = "🏪";
+      }
+      const miniBg = document.getElementById("mini-banner-bg");
+      if (sellerBannerUrl) {
+        miniBg.src = sellerBannerUrl;
+        miniBg.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("shop-name").addEventListener("input", updateMiniPreview);
+    document.getElementById("shop-tagline").addEventListener("input", updateMiniPreview);
+
+    document.getElementById("theme-swatches").addEventListener("click", (e) => {
+      const btn = e.target.closest(".theme-swatch");
+      if (!btn) return;
+      sellerTheme = btn.dataset.theme;
+      document.querySelectorAll(".theme-swatch").forEach((b) => {
+        b.classList.remove("ring-2", "ring-offset-2", "ring-stone-900");
+      });
+      btn.classList.add("ring-2", "ring-offset-2", "ring-stone-900");
+      updateMiniPreview();
+    });
+
+    document.getElementById("shop-banner-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      sellerBannerUrl = URL.createObjectURL(file);
+      updateMiniPreview();
+    });
+
+    document.getElementById("shop-logo-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      sellerLogoUrl = URL.createObjectURL(file);
+      const img = document.getElementById("logo-preview-img");
+      img.src = sellerLogoUrl;
+      img.classList.remove("hidden");
+      document.getElementById("logo-placeholder").classList.add("hidden");
+      updateMiniPreview();
+    });
+
+    function openStorefrontModal(shopInfo) {
+      const modal = document.getElementById("storefront-modal");
+      const banner = document.getElementById("sf-banner");
+      banner.className = `relative p-6 text-white bg-gradient-to-r ${shopInfo.theme || "from-teal-600 to-emerald-500"}`;
+      const bannerImg = document.getElementById("sf-banner-img");
+      if (shopInfo.bannerUrl) {
+        bannerImg.src = shopInfo.bannerUrl;
+        bannerImg.classList.remove("hidden");
+      } else {
+        bannerImg.classList.add("hidden");
+      }
+      const sfLogo = document.getElementById("sf-logo");
+      if (shopInfo.logo) {
+        sfLogo.innerHTML = `<img src="${shopInfo.logo}" alt="${shopInfo.name}" class="w-full h-full object-cover" />`;
+      } else {
+        sfLogo.textContent = shopInfo.name.charAt(0).toUpperCase();
+      }
+      document.getElementById("sf-shop-name").textContent = shopInfo.name;
+      const sfBadgesEl = document.getElementById("sf-trust-badges");
+      if (sfBadgesEl) {
+        const isMyShop = shopInfo.name === (document.getElementById("shop-name").value.trim() || "My KindoFinds Shop");
+        const fastComm = !isMyShop || chatThreads.filter((t) => t.isBuyer && t.unread).length === 0;
+        const fastShip = !isMyShop || orders.filter((o) => o.status === "Pending Shipment" && o.dueStatus === "overdue").length === 0;
+        const badges = [];
+        if (fastComm) badges.push('<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/90 text-sky-900 shadow-sm">⚡ Fast Communicator</span>');
+        if (fastShip) badges.push('<span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white/90 text-emerald-900 shadow-sm">🚀 Fast Shipper</span>');
+        sfBadgesEl.innerHTML = badges.join("");
+      }
+      document.getElementById("sf-tagline").textContent = shopInfo.tagline || "Independent seller on KindoFinds";
+      document.getElementById("sf-location").textContent = `📍 ${shopInfo.location}`;
+      document.getElementById("sf-bio").textContent = shopInfo.bio || "Welcome to my KindoFinds shop!";
+      const vacBanner = document.getElementById("sf-vacation-banner");
+      if (vacBanner) {
+        const vacOn = document.getElementById("shop-vacation-toggle").checked;
+        const vacNote = document.getElementById("shop-vacation-note").value.trim();
+        vacBanner.classList.toggle("hidden", !vacOn);
+        vacBanner.textContent = vacNote ? `🌴 Shop is paused for a short break — back ${vacNote}!` : "🌴 Shop is currently paused (Vacation Mode) — back soon!";
+      }
+
+      const sfUrl = `https://kindofinds.com/shop/${makeShopSlug(shopInfo.name)}`;
+      document.getElementById("sf-copy-link-btn").dataset.url = sfUrl;
+      const socials = shopInfo.socials || {};
+      const badges = [];
+      if (socials.ig) badges.push(`<span class="px-2 py-0.5 rounded-full bg-pink-50 text-pink-800 border border-pink-200 font-medium">IG: ${socials.ig}</span>`);
+      if (socials.tiktok) badges.push(`<span class="px-2 py-0.5 rounded-full bg-stone-200 text-stone-800 font-medium">TikTok: ${socials.tiktok}</span>`);
+      if (socials.pinterest) badges.push(`<span class="px-2 py-0.5 rounded-full bg-rose-50 text-rose-800 border border-rose-200 font-medium">Pinterest: ${socials.pinterest}</span>`);
+      if (socials.facebook) badges.push(`<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 font-medium">FB: ${socials.facebook}</span>`);
+      document.getElementById("sf-social-badges").innerHTML = badges.length
+        ? badges.join("")
+        : `<span class="text-stone-500">Share this shop on Pinterest, TikTok, Facebook, or Instagram</span>`;
+
+      const shopItems = items.filter((i) => i.seller === shopInfo.name);
+      const grid = document.getElementById("sf-items-grid");
+      if (shopItems.length === 0) {
+        grid.innerHTML = `<p class="text-xs text-stone-500 col-span-2">No published items yet—fill out Section 2 below and click Publish!</p>`;
+      } else {
+        grid.innerHTML = shopItems
+          .map((item) => `
+            <div data-sf-id="${item.id}" class="sf-item-card p-3 rounded-xl border border-stone-200 hover:border-teal-400 cursor-pointer flex items-center gap-3 transition">
+              <div class="w-12 h-12 rounded-lg bg-gradient-to-br ${item.bg} flex items-center justify-center overflow-hidden shrink-0">
+                ${item.photos && item.photos.length ? `<img src="${item.photos[0]}" class="w-full h-full object-cover" alt="${item.title}" />` : `<span class="text-2xl">${item.emoji}</span>`}
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-bold text-stone-900 truncate">${item.title}</p>
+                <p class="text-xs text-teal-700 font-semibold">$${item.price}</p>
+              </div>
+            </div>
+          `)
+          .join("");
+      }
+
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeStorefrontModal() {
+      const modal = document.getElementById("storefront-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function getCurrentSocials() {
+      return {
+        ig: document.getElementById("social-ig").value.trim(),
+        tiktok: document.getElementById("social-tiktok").value.trim(),
+        pinterest: document.getElementById("social-pinterest").value.trim(),
+        facebook: document.getElementById("social-facebook").value.trim()
+      };
+    }
+
+    document.getElementById("copy-shop-link-btn").addEventListener("click", () => {
+      const url = document.getElementById("shop-share-url").value;
+      copyTextSafe(url, `Copied shop link: ${url}`);
+    });
+
+    document.getElementById("sf-copy-link-btn").addEventListener("click", (e) => {
+      const url = e.currentTarget.dataset.url || "https://kindofinds.com";
+      copyTextSafe(url, `Copied shop link to share on social media!`);
+    });
+
+    document.getElementById("preview-storefront-btn").addEventListener("click", () => {
+      openStorefrontModal({
+        name: document.getElementById("shop-name").value.trim() || "My KindoFinds Shop",
+        tagline: document.getElementById("shop-tagline").value.trim() || "Handmade with love • Low fees & local pickup",
+        location: document.getElementById("shop-location").value.trim() || "Local Area",
+        bio: document.getElementById("shop-bio").value.trim() || "Independent seller on KindoFinds.",
+        logo: sellerLogoUrl,
+        bannerUrl: sellerBannerUrl,
+        theme: sellerTheme,
+        socials: getCurrentSocials()
+      });
+    });
+
+    document.getElementById("visit-shop-btn").addEventListener("click", () => {
+      if (!selectedItem) return;
+      const item = selectedItem;
+      closeModal();
+      openStorefrontModal({
+        name: item.seller,
+        tagline: item.sellerTagline || "2% flat fee • Verified KindoFinds Shop",
+        location: item.location,
+        bio: item.sellerBio,
+        logo: item.sellerLogo,
+        bannerUrl: item.sellerBanner || "",
+        theme: item.sellerTheme || "from-teal-600 to-emerald-500",
+        socials: item.sellerSocials || {}
+      });
+    });
+
+    document.getElementById("close-sf-btn").addEventListener("click", closeStorefrontModal);
+    document.getElementById("storefront-modal").addEventListener("click", (e) => {
+      if (e.target.id === "storefront-modal") closeStorefrontModal();
+    });
+    document.getElementById("sf-items-grid").addEventListener("click", (e) => {
+      const card = e.target.closest(".sf-item-card");
+      if (!card) return;
+      closeStorefrontModal();
+      openModal(card.dataset.sfId);
+    });
+
+    // Modal thumbnail click-to-preview
+    document.getElementById("modal-thumbs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".modal-thumb-btn");
+      if (!btn || !selectedItem || !selectedItem.photos) return;
+      const idx = Number(btn.dataset.thumbIdx);
+      const src = selectedItem.photos[idx];
+      if (!src) return;
+      document.getElementById("modal-main-img").src = src;
+      document.querySelectorAll(".modal-thumb-btn").forEach((b, i) => {
+        b.className = `modal-thumb-btn w-14 h-14 rounded-lg overflow-hidden border-2 ${i === idx ? "border-teal-600" : "border-stone-200 hover:border-teal-400"} shrink-0 transition`;
+      });
+    });
+
+    // Seller Studio: Photo Slots (up to 20 total, matching Etsy)
+    function syncPhotoUI() {
+      const total = getAllUploadedPhotos().length;
+      const badge = document.getElementById("photo-count-badge");
+      if (badge) {
+        badge.textContent = `${total} / ${MAX_PHOTOS} photos`;
+        badge.className = total >= MAX_PHOTOS
+          ? "text-[11px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full"
+          : "text-[11px] font-semibold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-full";
+      }
+
+      document.querySelectorAll("#photo-slots .photo-slot").forEach((card, slotIdx) => {
+        const url = uploadedPhotos[slotIdx];
+        const img = card.querySelector(".slot-img");
+        const label = card.querySelector(".slot-label");
+        const sub = card.querySelector(".slot-sub");
+        const clearBtn = card.querySelector(".slot-clear");
+        if (url) {
+          img.src = url;
+          img.classList.remove("hidden");
+          label.classList.add("hidden");
+          sub.classList.add("hidden");
+          clearBtn.classList.remove("hidden");
+        } else {
+          img.src = "";
+          img.classList.add("hidden");
+          label.classList.remove("hidden");
+          sub.classList.remove("hidden");
+          clearBtn.classList.add("hidden");
+        }
+      });
+
+      const extraGrid = document.getElementById("extra-photos-grid");
+      if (extraPhotos.length === 0) {
+        extraGrid.classList.add("hidden");
+        extraGrid.innerHTML = "";
+      } else {
+        extraGrid.classList.remove("hidden");
+        extraGrid.innerHTML = extraPhotos
+          .map((src, idx) => `
+            <div class="relative aspect-square rounded-lg overflow-hidden border border-stone-200 bg-stone-100">
+              <img src="${src}" class="w-full h-full object-cover" alt="Extra product photo ${idx + 5}" />
+              <button type="button" data-remove-extra="${idx}" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/70 text-white text-[10px] font-bold flex items-center justify-center hover:bg-black" aria-label="Remove extra photo">✕</button>
+            </div>
+          `)
+          .join("");
+      }
+    }
+
+    document.getElementById("photo-slots").addEventListener("change", (e) => {
+      const input = e.target.closest(".photo-input");
+      if (!input || !input.files[0]) return;
+      const slot = Number(input.dataset.slot);
+      if (!uploadedPhotos[slot] && getAllUploadedPhotos().length >= MAX_PHOTOS) {
+        showToast("20-photo limit reached. Remove a photo first to swap this slot.");
+        input.value = "";
+        return;
+      }
+      uploadedPhotos[slot] = URL.createObjectURL(input.files[0]);
+      syncPhotoUI();
+    });
+
+    document.getElementById("photo-slots").addEventListener("click", (e) => {
+      const clearBtn = e.target.closest(".slot-clear");
+      if (!clearBtn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const slot = Number(clearBtn.dataset.clearSlot);
+      uploadedPhotos[slot] = "";
+      const input = clearBtn.closest(".photo-slot").querySelector(".photo-input");
+      if (input) input.value = "";
+      syncPhotoUI();
+    });
+
+    document.getElementById("extra-photos-input").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const remaining = MAX_PHOTOS - getAllUploadedPhotos().length;
+      if (remaining <= 0) {
+        showToast("You've reached the 20-photo limit (same as Etsy).");
+        e.target.value = "";
+        return;
+      }
+      const toAdd = files.slice(0, remaining);
+      toAdd.forEach((f) => extraPhotos.push(URL.createObjectURL(f)));
+      if (files.length > remaining) {
+        showToast(`Added ${toAdd.length} photo${toAdd.length === 1 ? "" : "s"} (20-photo max reached).`);
+      }
+      e.target.value = "";
+      syncPhotoUI();
+    });
+
+    document.getElementById("extra-photos-grid").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-remove-extra]");
+      if (!btn) return;
+      const idx = Number(btn.dataset.removeExtra);
+      extraPhotos.splice(idx, 1);
+      syncPhotoUI();
+    });
+
+    // Seller Studio: Two 10-Second Video Slots with duration check
+    document.querySelectorAll(".video-input").forEach((input) => {
+      input.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const vslot = Number(input.dataset.vslot);
+        const url = URL.createObjectURL(file);
+        const videoEl = document.getElementById(`video-preview-${vslot}`);
+        const statusEl = document.getElementById(`video-status-${vslot}`);
+
+        videoEl.src = url;
+        videoEl.onloadedmetadata = () => {
+          if (videoEl.duration > 10.5) {
+            statusEl.textContent = `Too long (${videoEl.duration.toFixed(1)}s). Please pick a clip 10 seconds or shorter.`;
+            statusEl.className = "text-[11px] text-rose-600 font-semibold mt-1";
+            videoEl.classList.add("hidden");
+            uploadedVideos[vslot] = "";
+          } else {
+            uploadedVideos[vslot] = url;
+            videoEl.classList.remove("hidden");
+            statusEl.textContent = `✓ Ready (${videoEl.duration.toFixed(1)}s)`;
+            statusEl.className = "text-[11px] text-emerald-700 font-semibold mt-1";
+          }
+        };
+      });
+    });
+
+    // Seller Studio: Size Pills
+    function syncSizePills() {
+      document.querySelectorAll(".size-pill").forEach((btn) => {
+        const active = selectedSizes.has(btn.dataset.size);
+        btn.className = active
+          ? "size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border border-stone-900 bg-stone-900 text-white"
+          : "size-pill px-2.5 py-1 rounded-lg text-xs font-semibold border border-stone-200 bg-stone-50 text-stone-700 hover:border-teal-500";
+      });
+    }
+    syncSizePills();
+
+    const sizeGroups = {
+      adult: ["XS", "S", "M", "L", "XL", "2XL", "3XL", "4XL", "5XL"],
+      youth: ["YXS", "YS", "YM", "YL", "YXL"],
+      toddler: ["NB", "0-3M", "3-6M", "6-12M", "12-18M", "18-24M", "2T", "3T", "4T", "5T"],
+      hats: ["One Size", "S/M", "L/XL", "Adjustable"],
+      dog: ["Dog XXS", "Dog XS", "Dog S", "Dog M", "Dog L", "Dog XL", "Dog XXL"]
+    };
+
+    document.getElementById("size-pills").addEventListener("click", (e) => {
+      const groupBtn = e.target.closest(".select-group-btn");
+      if (groupBtn) {
+        const list = sizeGroups[groupBtn.dataset.group] || [];
+        list.forEach((sz) => selectedSizes.add(sz));
+        syncSizePills();
+        return;
+      }
+      const btn = e.target.closest(".size-pill");
+      if (!btn) return;
+      const sz = btn.dataset.size;
+      if (selectedSizes.has(sz)) {
+        selectedSizes.delete(sz);
+      } else {
+        selectedSizes.add(sz);
+      }
+      syncSizePills();
+    });
+
+    document.getElementById("clear-sizes-btn").addEventListener("click", () => {
+      selectedSizes.clear();
+      syncSizePills();
+    });
+
+    // Hide size picker for digital downloads & international helper for local/digital
+    document.getElementById("item-type").addEventListener("change", (e) => {
+      const val = e.target.value;
+      document.getElementById("size-picker-wrap").classList.toggle("hidden", val === "digital");
+      document.getElementById("intl-helper-wrap").classList.toggle("hidden", val === "digital" || val === "local");
+    });
+
+    document.getElementById("toggle-intl-guide-btn").addEventListener("click", () => {
+      const body = document.getElementById("intl-guide-body");
+      const btn = document.getElementById("toggle-intl-guide-btn");
+      const isHidden = body.classList.toggle("hidden");
+      btn.textContent = isHidden ? "Show 3-Step Guide" : "Hide Guide";
+    });
+
+    // Live 98% payout preview
+    document.getElementById("item-price").addEventListener("input", (e) => {
+      const val = parseFloat(e.target.value) || 0;
+      document.getElementById("payout-preview").textContent = `You keep: $${(val * 0.98).toFixed(2)} (98%)`;
+    });
+
+    // Bot Shield: Test button & honeypot protection
+    let botsBlockedCount = 14;
+    document.getElementById("test-bot-shield-btn").addEventListener("click", () => {
+      botsBlockedCount += 1;
+      document.getElementById("bots-blocked-count").textContent = botsBlockedCount;
+      showToast("🛡️ Blocked simulated AI scraper bot! Seller & buyer info stayed protected.");
+    });
+
+    document.getElementById("shield-geo-mode").addEventListener("change", (e) => {
+      const mode = e.target.value;
+      const pill = document.getElementById("buyer-shield-pill");
+      if (pill) {
+        pill.textContent =
+          mode === "us-only"
+            ? "Verified Sellers & Buyers • 🇺🇸 US-Only • 🛡️ Bot-Protected"
+            : mode === "approved"
+              ? "Verified Sellers & Buyers • ✈️ Approved Countries • 🛡️ Bot-Protected"
+              : "Verified Sellers & Buyers • 🛡️ Bot-Protected";
+      }
+      showToast(mode === "us-only" ? "🌍 Geo-Lock set to US-Only browsing!" : "🌍 Updated Country Access Lock.");
+    });
+
+    function triggerScreenshotBlur(reason) {
+      document.body.classList.add("screenshot-blur");
+      showToast(reason || "🔒 Screenshot attempt detected — product photos blurred to protect sellers.");
+      setTimeout(() => document.body.classList.remove("screenshot-blur"), 2500);
+    }
+
+    document.addEventListener("contextmenu", (e) => {
+      const chk = document.getElementById("shield-anti-screenshot");
+      if (chk && chk.checked && e.target.closest("img, #modal-banner, #sf-banner")) {
+        e.preventDefault();
+        showToast("🔒 Right-click & saving images is disabled to protect sellers.");
+      }
+    });
+
+    document.addEventListener("dragstart", (e) => {
+      const chk = document.getElementById("shield-anti-screenshot");
+      if (chk && chk.checked && e.target.tagName === "IMG") {
+        e.preventDefault();
+      }
+    });
+
+    document.addEventListener("keyup", (e) => {
+      const chk = document.getElementById("shield-anti-screenshot");
+      if (!chk || !chk.checked) return;
+      if (e.key === "PrintScreen" || ((e.metaKey || e.ctrlKey) && e.shiftKey && ["3", "4", "5", "s", "S"].includes(e.key))) {
+        triggerScreenshotBlur();
+      }
+    });
+
+    document.getElementById("test-screenshot-btn").addEventListener("click", () => {
+      triggerScreenshotBlur("🔒 Screenshot protection active! Photos blur for 2.5s when a screenshot key is pressed.");
+    });
+
+    document.getElementById("test-geo-block-btn").addEventListener("click", () => {
+      botsBlockedCount += 1;
+      document.getElementById("bots-blocked-count").textContent = botsBlockedCount;
+      const mode = document.getElementById("shield-geo-mode").value;
+      showToast(
+        mode === "us-only"
+          ? "🌍 Blocked overseas & VPN scraper attempt! US-Only Geo-Lock kept your shop hidden."
+          : "🌍 Blocked unapproved foreign/VPN scraper attempt at the edge!"
+      );
+    });
+
+    // Publish New Listing
+    document.getElementById("listing-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (document.getElementById("shield-honeypot").checked && document.getElementById("hp-trap").value.trim() !== "") {
+        botsBlockedCount += 1;
+        document.getElementById("bots-blocked-count").textContent = botsBlockedCount;
+        showToast("🛡️ Automated bot submission detected and blocked.");
+        return;
+      }
+      const shopName = document.getElementById("shop-name").value.trim() || "My KindoFinds Shop";
+      const location = document.getElementById("shop-location").value.trim() || "Local Area";
+      const shopBio = document.getElementById("shop-bio").value.trim() || "Independent seller on KindoFinds.";
+      const title = document.getElementById("item-title").value.trim();
+      const price = parseFloat(document.getElementById("item-price").value);
+      const rawType = document.getElementById("item-type").value;
+      const desc = document.getElementById("item-desc").value.trim();
+
+      if (!title || !price || price <= 0 || !desc) {
+        showToast("Please fill in the item title, price, and description.");
+        return;
+      }
+
+      const type = rawType === "physical-local" ? "physical" : rawType;
+      const localMeetup = rawType === "physical-local" || rawType === "local";
+      const deliveryInfo =
+        rawType === "digital"
+          ? "Instant digital download immediately after purchase."
+          : rawType === "local"
+            ? `Local meetup only in ${location}.`
+            : rawType === "physical-local"
+              ? `Ships within the US or free local meetup in ${location}.`
+              : "Ships within the US with discounted carrier rates.";
+
+      const newItem = {
+        id: Date.now(),
+        title,
+        seller: shopName,
+        sellerBio: shopBio,
+        sellerLogo: sellerLogoUrl,
+        sellerBanner: sellerBannerUrl,
+        sellerTheme: sellerTheme,
+        sellerTagline: document.getElementById("shop-tagline").value.trim() || "Independent seller on KindoFinds",
+        sellerSocials: getCurrentSocials(),
+        location: rawType === "digital" ? "Digital Worldwide" : location,
+        verified: true,
+        price,
+        weightOz: rawType === "digital" || rawType === "local" ? 0 : (parseFloat(document.getElementById("item-weight").value) || 12),
+        type,
+        localMeetup,
+        emoji: rawType === "digital" ? "⚡" : "👕",
+        bg: "from-teal-100 to-emerald-100",
+        photos: getAllUploadedPhotos(),
+        videos: uploadedVideos.filter(Boolean),
+        sizes: rawType === "digital" ? [] : Array.from(selectedSizes),
+        description: desc,
+        policy: document.getElementById("item-policy").value,
+        policyNote: document.getElementById("item-policy-note").value.trim(),
+        processing: document.getElementById("item-processing-custom").value.trim() || document.getElementById("item-processing").value,
+        deliveryInfo
+      };
+
+      items.unshift(newItem);
+      uploadedPhotos = ["", "", "", ""];
+      extraPhotos = [];
+      syncPhotoUI();
+      renderItems();
+      switchView("buyer");
+      showToast(`"${title}" is now live on KindoFinds!`);
+    });
+
+    // Side Messages Drawer logic
+    function renderChat() {
+      const thread = chatThreads.find((t) => t.id === activeThreadId) || chatThreads[0];
+      if (!thread) return;
+      document.getElementById("chat-peer-name").textContent = thread.peer;
+      document.getElementById("chat-topic").textContent = thread.topic;
+
+      document.getElementById("chat-thread-list").innerHTML = chatThreads
+        .map((t) => `<button type="button" data-tid="${t.id}" class="chat-tab-btn px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap ${t.id === thread.id ? "bg-stone-900 text-white" : "bg-stone-100 text-stone-700 hover:bg-stone-200"}">${t.peer}</button>`)
+        .join("");
+
+      const box = document.getElementById("chat-messages");
+      box.innerHTML = thread.messages
+        .map((m) => `
+          <div class="flex ${m.from === "me" ? "justify-end" : "justify-start"}">
+            <div class="max-w-[82%] px-3 py-2 rounded-2xl text-xs leading-relaxed ${m.from === "me" ? "bg-teal-600 text-white rounded-br-sm" : "bg-white border border-stone-200 text-stone-800 rounded-bl-sm"}">
+              ${m.text}
+            </div>
+          </div>
+        `)
+        .join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function openChatWith(peer, topic) {
+      let thread = chatThreads.find((t) => t.peer === peer && t.topic === topic);
+      if (!thread) {
+        thread = {
+          id: "t_" + Date.now(),
+          peer,
+          topic,
+          messages: [{ from: "them", text: `Hi there! Feel free to ask anything about "${topic}".` }]
+        };
+        chatThreads.unshift(thread);
+      }
+      activeThreadId = thread.id;
+      renderChat();
+      const drawer = document.getElementById("chat-drawer");
+      drawer.classList.remove("hidden");
+      drawer.classList.add("flex");
+    }
+
+    document.getElementById("open-messages-btn").addEventListener("click", () => {
+      renderChat();
+      const drawer = document.getElementById("chat-drawer");
+      drawer.classList.remove("hidden");
+      drawer.classList.add("flex");
+    });
+
+    document.getElementById("close-chat-btn").addEventListener("click", () => {
+      const drawer = document.getElementById("chat-drawer");
+      drawer.classList.add("hidden");
+      drawer.classList.remove("flex");
+    });
+
+    document.getElementById("modal-message-btn").addEventListener("click", () => {
+      if (!selectedItem) return;
+      const item = selectedItem;
+      closeModal();
+      openChatWith(item.seller, item.title);
+    });
+
+    document.getElementById("chat-thread-list").addEventListener("click", (e) => {
+      const btn = e.target.closest(".chat-tab-btn");
+      if (!btn) return;
+      activeThreadId = btn.dataset.tid;
+      renderChat();
+    });
+
+    document.getElementById("chat-quick-replies").addEventListener("click", (e) => {
+      const btn = e.target.closest(".quick-msg-btn");
+      if (!btn) return;
+      document.getElementById("chat-input").value = btn.textContent;
+      document.getElementById("chat-input").focus();
+    });
+
+    document.getElementById("chat-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      const text = input.value.trim();
+      if (!text) return;
+      const thread = chatThreads.find((t) => t.id === activeThreadId);
+      if (!thread) return;
+      thread.messages.push({ from: "me", text });
+      if (thread.isBuyer && thread.unread) {
+        thread.unread = false;
+        const left = chatThreads.filter((t) => t.isBuyer && t.unread).length;
+        if (left === 0) {
+          showToast("All buyer questions answered! You unlocked the ⚡ Fast Communicator badge!");
+        }
+      }
+      input.value = "";
+      renderChat();
+      renderSellerTasks();
+    });
+
+    // Referral invite copy
+    document.getElementById("copy-referral-btn").addEventListener("click", () => {
+      const url = document.getElementById("referral-link-input").value;
+      copyTextSafe(url, "Copied your 0%-fee seller invite link!");
+    });
+
+    // Friendly Help Chat Agent ("Ask Kindo")
+    const helpAnswers = {
+      fees: "KindoFinds is free to join ($0 listing fee). Beginners pay 0% on their first $500 in sales, then just a flat 2% fee per sale—so sellers keep 98%!",
+      intl: "In Seller Studio, tap the USPS International Calculator or Pirate Ship link to get exact postage by package weight and size for countries like England or Italy.",
+      meetup: "Both buyers and sellers have Verified ✓ badges. Always meet in a bright public spot like a coffee shop or police safe-exchange zone.",
+      copycat: "5-Star seller milestones stay private inside Seller Studio (no public bestseller counters for bots to scrape), plus you can turn on automatic photo watermarks."
+    };
+
+    function addHelpMessage(text, isUser) {
+      const box = document.getElementById("help-messages");
+      const div = document.createElement("div");
+      div.className = isUser
+        ? "ml-auto max-w-[85%] bg-teal-600 text-white rounded-xl p-2.5"
+        : "max-w-[90%] bg-white border border-stone-200 text-stone-700 rounded-xl p-2.5";
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById("open-help-btn").addEventListener("click", () => {
+      const box = document.getElementById("help-box");
+      box.classList.toggle("hidden");
+      box.classList.toggle("flex");
+    });
+
+    document.getElementById("close-help-btn").addEventListener("click", () => {
+      const box = document.getElementById("help-box");
+      box.classList.add("hidden");
+      box.classList.remove("flex");
+    });
+
+    document.getElementById("help-chips").addEventListener("click", (e) => {
+      const btn = e.target.closest(".help-chip");
+      if (!btn) return;
+      addHelpMessage(btn.textContent, true);
+      addHelpMessage(helpAnswers[btn.dataset.q] || "I'm here to help!", false);
+    });
+
+    document.getElementById("help-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("help-input");
+      const q = input.value.trim();
+      if (!q) return;
+      addHelpMessage(q, true);
+      input.value = "";
+      const lower = q.toLowerCase();
+      let reply = "Great question! In KindoFinds, you can list physical, digital, or local items in Seller Studio with a 2% flat fee, message buyers/sellers on the side, and manage returns in Orders.";
+      if (lower.includes("fee") || lower.includes("cost") || lower.includes("price")) reply = helpAnswers.fees;
+      else if (lower.includes("ship") || lower.includes("country") || lower.includes("england") || lower.includes("italy")) reply = helpAnswers.intl;
+      else if (lower.includes("local") || lower.includes("meet") || lower.includes("safe")) reply = helpAnswers.meetup;
+      else if (lower.includes("copy") || lower.includes("steal") || lower.includes("star") || lower.includes("bot")) reply = helpAnswers.copycat;
+      else if (lower.includes("return") || lower.includes("refund") || lower.includes("cancel")) reply = "Sellers pick a clear return preset (7-Day, 14-Day, Exchanges Only, or No Refunds for handmade/digital), and both sides can manage cancellations or refunds in the Orders tab.";
+      addHelpMessage(reply, false);
+    });
+
+    // Cart Modal & Weight-Based Combined Shipping
+    function calcCombinedShipping(totalOz) {
+      if (totalOz <= 0) return 0;
+      if (totalOz <= 16) return 5.0;
+      const extraBlocks = Math.ceil((totalOz - 16) / 8);
+      return 5.0 + extraBlocks * 1.5;
+    }
+
+    function renderCart() {
+      const totalQty = cart.reduce((sum, c) => sum + c.qty, 0);
+      document.getElementById("cart-count").textContent = totalQty;
+      const list = document.getElementById("cart-items-list");
+      const subEl = document.getElementById("cart-subtotal");
+      const wtEl = document.getElementById("cart-weight");
+      const shipEl = document.getElementById("cart-shipping");
+      const totalEl = document.getElementById("cart-total");
+
+      if (cart.length === 0) {
+        list.innerHTML = `<p class="text-sm text-stone-500 text-center py-6">Your cart is empty. Tap any item and click <strong>+ Cart</strong>!</p>`;
+        subEl.textContent = "$0.00";
+        wtEl.textContent = "0 oz";
+        shipEl.textContent = "$0.00";
+        totalEl.textContent = "$0.00";
+        return;
+      }
+
+      let subtotal = 0;
+      let totalOz = 0;
+      list.innerHTML = cart
+        .map((c, idx) => {
+          subtotal += Number(c.price) * c.qty;
+          const itemWt = (c.weightOz || 0) * c.qty;
+          totalOz += itemWt;
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-stone-50 border border-stone-200">
+              <div class="min-w-0 flex-1">
+                <p class="text-xs font-bold text-stone-900 truncate">${c.title}${c.size ? ` (${c.size})` : ""}</p>
+                <p class="text-[11px] text-stone-500">${c.seller} • $${c.price} each${itemWt ? ` • ${itemWt} oz` : ""}</p>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-cidx="${idx}" data-delta="-1" class="qty-cart-btn w-6 h-6 rounded-md bg-white border border-stone-200 text-xs font-bold hover:bg-stone-100">−</button>
+                <span class="text-xs font-semibold w-4 text-center">${c.qty}</span>
+                <button type="button" data-cidx="${idx}" data-delta="1" class="qty-cart-btn w-6 h-6 rounded-md bg-white border border-stone-200 text-xs font-bold hover:bg-stone-100">+</button>
+                <button type="button" data-cidx="${idx}" class="remove-cart-btn text-xs font-semibold text-rose-600 hover:underline ml-1">✕</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      const shipping = calcCombinedShipping(totalOz);
+      const lbsText = totalOz >= 16 ? ` (${(totalOz / 16).toFixed(1)} lbs)` : "";
+      let discount = 0;
+      const promoVal = (window.activeCartPromo || "").toUpperCase();
+      if (promoVal === "WELCOME10") discount = subtotal * 0.10;
+      else if (promoVal === "BUNDLE15" && totalQty >= 2) discount = subtotal * 0.15;
+      const discRow = document.getElementById("cart-discount-row");
+      const discEl = document.getElementById("cart-discount");
+      if (discRow && discEl) {
+        discRow.classList.toggle("hidden", discount <= 0);
+        discEl.textContent = `-$${discount.toFixed(2)} (${promoVal})`;
+      }
+      subEl.textContent = `$${subtotal.toFixed(2)}`;
+      wtEl.textContent = `${totalOz} oz${lbsText}`;
+      shipEl.textContent = shipping === 0 ? "$0.00 (Digital/Local)" : `$${shipping.toFixed(2)}`;
+      totalEl.textContent = `$${Math.max(0, subtotal - discount + shipping).toFixed(2)}`;
+    }
+
+    document.getElementById("modal-add-cart-btn").addEventListener("click", () => {
+      if (!selectedItem) return;
+      const existing = cart.find((c) => c.id === selectedItem.id && c.size === selectedSize);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          id: selectedItem.id,
+          title: selectedItem.title,
+          seller: selectedItem.seller,
+          price: selectedItem.price,
+          weightOz: selectedItem.weightOz !== undefined ? selectedItem.weightOz : (selectedItem.type === "physical" ? 12 : 0),
+          qty: 1,
+          size: selectedSize,
+          note: (document.getElementById("modal-buyer-note") ? document.getElementById("modal-buyer-note").value.trim() : ""),
+          type: selectedItem.type,
+          policy: selectedItem.policy || (selectedItem.type === "digital" ? "no-refunds" : "7-day")
+        });
+      }
+      const totalQty = cart.reduce((sum, c) => sum + c.qty, 0);
+      document.getElementById("cart-count").textContent = totalQty;
+      showToast(`Added "${selectedItem.title}" to Cart 🛒`);
+      closeModal();
+    });
+
+    document.getElementById("apply-promo-btn").addEventListener("click", () => {
+      const code = document.getElementById("cart-promo-input").value.trim().toUpperCase();
+      if (code === "WELCOME10" || code === "BUNDLE15") {
+        window.activeCartPromo = code;
+        renderCart();
+        showToast(`Applied promo code ${code}!`);
+      } else {
+        window.activeCartPromo = "";
+        renderCart();
+        showToast("Try WELCOME10 (10% off) or BUNDLE15 (15% off 2+ items).");
+      }
+    });
+
+    document.getElementById("open-cart-btn").addEventListener("click", () => {
+      renderCart();
+      const modal = document.getElementById("cart-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    });
+
+    document.getElementById("close-cart-btn").addEventListener("click", () => {
+      const modal = document.getElementById("cart-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    });
+
+    document.getElementById("cart-modal").addEventListener("click", (e) => {
+      if (e.target.id === "cart-modal") {
+        e.currentTarget.classList.add("hidden");
+        e.currentTarget.classList.remove("flex");
+      }
+    });
+
+    document.getElementById("cart-items-list").addEventListener("click", (e) => {
+      const qtyBtn = e.target.closest(".qty-cart-btn");
+      if (qtyBtn) {
+        const idx = Number(qtyBtn.dataset.cidx);
+        const delta = Number(qtyBtn.dataset.delta);
+        if (cart[idx]) {
+          cart[idx].qty += delta;
+          if (cart[idx].qty <= 0) cart.splice(idx, 1);
+          renderCart();
+        }
+        return;
+      }
+      const btn = e.target.closest(".remove-cart-btn");
+      if (!btn) return;
+      cart.splice(Number(btn.dataset.cidx), 1);
+      renderCart();
+    });
+
+    document.getElementById("save-alert-email-btn").addEventListener("click", () => {
+      const email = document.getElementById("orders-alert-email").value.trim();
+      if (!email || !email.includes("@")) {
+        showToast("Please enter a valid email address.");
+        return;
+      }
+      document.getElementById("cart-buyer-email").value = email;
+      showToast(`Shipping alerts saved for ${email} (no spam).`);
+    });
+
+    document.getElementById("checkout-cart-btn").addEventListener("click", () => {
+      if (cart.length === 0) {
+        showToast("Your cart is empty.");
+        return;
+      }
+      const buyerEmail = document.getElementById("cart-buyer-email").value.trim() || document.getElementById("orders-alert-email").value.trim();
+      if (buyerEmail) {
+        document.getElementById("orders-alert-email").value = buyerEmail;
+      }
+      cart.forEach((c) => {
+        orders.unshift({
+          id: Math.floor(1003 + Math.random() * 899),
+          title: c.title,
+          seller: c.seller,
+          buyer: "You (Verified ✓)",
+          buyerEmail,
+          price: c.price,
+          size: c.size,
+          policy: c.policy,
+          status: c.type === "digital" ? "Delivered (Digital)" : "Pending Shipment"
+        });
+      });
+      const count = cart.length;
+      cart.length = 0;
+      document.getElementById("orders-count").textContent = orders.length;
+      renderCart();
+      document.getElementById("cart-modal").classList.add("hidden");
+      document.getElementById("cart-modal").classList.remove("flex");
+      showToast(buyerEmail
+        ? `Order placed for ${count} ${count === 1 ? "item" : "items"}! Shipping alerts will go to ${buyerEmail}.`
+        : `Placed bundle order for ${count} ${count === 1 ? "item" : "items"}! Check Orders.`);
+    });
+
+    // AI Listing Helper (Drafts catchy Title & Description from rough notes)
+    document.getElementById("ai-write-btn").addEventListener("click", () => {
+      const notes = document.getElementById("ai-draft-notes").value.trim();
+      const raw = notes.toLowerCase();
+      const titleInput = document.getElementById("item-title");
+      const descInput = document.getElementById("item-desc");
+      const typeSelect = document.getElementById("item-type");
+
+      if (!notes) {
+        showToast("Type a few words first (e.g. 'cozy blue sweatshirt' or 'dog sweater')!");
+        return;
+      }
+
+      const capWords = notes
+        .split(/\s+/)
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(" ");
+
+      let generatedTitle = capWords;
+      let generatedDesc = "";
+
+      if (raw.includes("pdf") || raw.includes("digital") || raw.includes("template") || raw.includes("planner") || raw.includes("brush")) {
+        generatedTitle = `${capWords} (Instant Digital Download)`;
+        generatedDesc = `Clean, ready-to-use ${notes} designed to save you time. Instant digital download immediately after checkout—no shipping wait!`;
+        typeSelect.value = "digital";
+        document.getElementById("size-picker-wrap").classList.add("hidden");
+        document.getElementById("intl-helper-wrap").classList.add("hidden");
+      } else if (raw.includes("dog") || raw.includes("pet") || raw.includes("puppy")) {
+        generatedTitle = `Cozy ${capWords} — Soft Pet Fit`;
+        generatedDesc = `Comfortable, belly-friendly ${notes} crafted for everyday walks and chilly mornings. Easy to slip on and machine washable on gentle cycle.`;
+      } else if (raw.includes("hat") || raw.includes("cap") || raw.includes("beanie")) {
+        generatedTitle = `${capWords} — Everyday Comfort Fit`;
+        generatedDesc = `Stylish, durable ${notes} made for a comfortable all-day fit. Carefully packed and shipped from our shop, or available for local meetup.`;
+      } else if (raw.includes("hoodie") || raw.includes("sweatshirt") || raw.includes("shirt") || raw.includes("tee") || raw.includes("sweater") || raw.includes("jacket")) {
+        generatedTitle = `${capWords} — Soft Everyday Fit`;
+        generatedDesc = `Ultra-comfortable ${notes} made with care for a great everyday fit. Check the size options above and message us anytime with sizing questions!`;
+      } else {
+        generatedTitle = `Handcrafted ${capWords}`;
+        generatedDesc = `Thoughtfully made ${notes} crafted in small batches. Ships securely within the US & worldwide, or choose local meetup if you're nearby!`;
+      }
+
+      titleInput.value = generatedTitle.slice(0, 80);
+      descInput.value = generatedDesc.slice(0, 1000);
+      updateCharCounts();
+      showToast("✨ AI drafted your title and description—edit anything you like!");
+    });
+
+    // Live character counters (Mercari-style 80 title / 1,000 description)
+    function updateCharCounts() {
+      const tLen = document.getElementById("item-title").value.length;
+      const dLen = document.getElementById("item-desc").value.length;
+      document.getElementById("title-char-count").textContent = `${tLen} / 80`;
+      document.getElementById("desc-char-count").textContent = `${dLen} / 1,000 characters`;
+    }
+    document.getElementById("item-title").addEventListener("input", updateCharCounts);
+    document.getElementById("item-desc").addEventListener("input", updateCharCounts);
+
+    // Verified Buyer Reviews helper
+    function renderModalReviews(item) {
+      const list = document.getElementById("modal-reviews-list");
+      const avgEl = document.getElementById("modal-review-avg");
+      const revs = item.reviews || [];
+      const avg = revs.length
+        ? (revs.reduce((acc, r) => acc + r.stars, 0) / revs.length).toFixed(1)
+        : "5.0";
+      avgEl.textContent = `★ ${avg} (${revs.length})`;
+      list.innerHTML = revs
+        .map((r) => `<div class="bg-white border border-stone-200 rounded-lg p-2"><span class="text-amber-500">${"★".repeat(r.stars)}</span> <strong>${r.author}:</strong> ${r.text}</div>`)
+        .join("");
+    }
+
+    document.getElementById("add-review-btn").addEventListener("click", () => {
+      if (!selectedItem) return;
+      const inp = document.getElementById("new-review-text");
+      const text = inp.value.trim();
+      if (!text) {
+        showToast("Write a quick review first!");
+        return;
+      }
+      const stars = Number(document.getElementById("new-review-stars").value) || 5;
+      selectedItem.reviews = selectedItem.reviews || [];
+      selectedItem.reviews.unshift({ stars, author: "You (Verified ✓)", text });
+      inp.value = "";
+      renderModalReviews(selectedItem);
+      showToast("Thanks for your verified review! ★");
+    });
+
+    // Initial render
+    renderItems();
+  </script>
+</body>
+</html>
